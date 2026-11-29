@@ -113,5 +113,7 @@ describe('formatUnitValue for currencies', () => {
     expect(formatUnitValue(0.00629882, 'usd_fx')).toBe('$0.006299')
     expect(formatUnitValue(0.149768, 'usd_fx')).toBe('$0.1498')
     expect(formatUnitValue(22939, 'eur')).toBe('€22,939')
+    expect(formatUnitValue(0.18783, 'usd')).toBe('$0.1878')
+    expect(formatUnitValue(59203.32, 'usd')).toBe('$59,203')
   })
 })

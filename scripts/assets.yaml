@@ -53,6 +53,39 @@ assets:
     start: "2015-02-01"
     notes: Coinbase price, 7 days a week. Starts Feb 2015; earlier Coinbase data is sparse and erratic.
 
+  - id: ethereum
+    name: Ethereum
+    short: Ethereum
+    category: Crypto
+    source: fred
+    symbol: CBETHUSD
+    unit: usd
+    kind: price
+    frequency: daily
+    notes: Coinbase price, 7 days a week. Starts May 2016.
+
+  - id: xrp
+    name: XRP
+    short: XRP
+    category: Crypto
+    source: yahoo
+    symbol: XRP-USD
+    unit: usd
+    kind: price
+    frequency: daily
+    notes: Price across exchanges (Yahoo Finance / CoinMarketCap), 7 days a week. Starts Nov 2017.
+
+  - id: solana
+    name: Solana
+    short: Solana
+    category: Crypto
+    source: yahoo
+    symbol: SOL-USD
+    unit: usd
+    kind: price
+    frequency: daily
+    notes: Price across exchanges (Yahoo Finance / CoinMarketCap), 7 days a week. Starts Apr 2020.
+
   - id: usd_index
     name: US Dollar Index (broad)
     short: US dollar
