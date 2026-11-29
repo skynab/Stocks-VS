@@ -4,7 +4,20 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Overlay the history of the S&amp;P 500, Bitcoin, the dollar, home prices, bonds, gold and more, and measure how their returns correlate."
+    />
+    <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
     <title>Stocks-VS · Asset Correlations</title>
+    <script>
+      // Apply a saved theme before first paint to avoid a light/dark flash (see ThemeToggle.tsx).
+      try {
+        var t = localStorage.getItem('stocks-vs-theme')
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

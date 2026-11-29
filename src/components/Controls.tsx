@@ -100,11 +100,13 @@ export function FrequencyControl({ frequency, onFrequency }: FrequencyProps) {
 interface ModeProps {
   mode: DisplayMode
   logScale: boolean
+  real: boolean
   onMode: (m: DisplayMode) => void
   onLogScale: (v: boolean) => void
+  onReal: (v: boolean) => void
 }
 
-export function ModeControl({ mode, logScale, onMode, onLogScale }: ModeProps) {
+export function ModeControl({ mode, logScale, real, onMode, onLogScale, onReal }: ModeProps) {
   return (
     <div className="control">
       <span className="control-label" id="mode-label">
@@ -127,6 +129,10 @@ export function ModeControl({ mode, logScale, onMode, onLogScale }: ModeProps) {
             onChange={(e) => onLogScale(e.target.checked)}
           />
           Log scale
+        </label>
+        <label className="checkbox" title="Divide prices by the Consumer Price Index">
+          <input type="checkbox" checked={real} onChange={(e) => onReal(e.target.checked)} />
+          Adjust for inflation
         </label>
       </div>
     </div>

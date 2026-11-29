@@ -6,6 +6,19 @@ and more).
 
 See [PLAN.md](PLAN.md) for the design and the phased build plan.
 
+## Features
+
+- Overlay up to 8 assets as "growth of 100" (log or linear) or % change, over preset or custom
+  ranges; drag across a chart to zoom in. Interest rates get their own chart (no dual axes).
+- Optional inflation adjustment (prices divided by CPI).
+- Correlation matrix of daily, weekly or monthly returns, and a pair view with Pearson/Spearman,
+  R², p-value, 95% interval, a plain-English summary, scatter plot, lead/lag and rolling correlation.
+- Every setting is kept in the URL, so any view can be bookmarked or shared, for example
+  `?a=sp500,gold&range=2008-01-01_2012-12-31&freq=weekly&real=1`.
+  Parameters: `a` (asset ids), `range` (`1Y`/`5Y`/`10Y`/`20Y`/`overlap`/`all` or `from_to`),
+  `mode=pct`, `log=0`, `freq` (`daily`/`weekly`/`monthly`), `pair` (two ids), `real=1`.
+- Light/dark theme (follows the OS, or pick one), works on phones.
+
 ## Project layout
 
 ```

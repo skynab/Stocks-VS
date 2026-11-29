@@ -5,7 +5,61 @@
 }
 
 .app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
   margin-bottom: 20px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.theme-toggle,
+.button {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.theme-toggle:hover,
+.button:hover {
+  background: var(--surface-hover);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice-error {
+  border-color: var(--critical);
+}
+
+.notice-error p::before {
+  content: '⚠ ';
+  color: var(--critical);
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 0 0 4px;
+  font-size: 0.85rem;
 }
 
 .app-header h1 {
@@ -624,4 +678,60 @@
 
 .sources li {
   margin-bottom: 4px;
+}
+
+/* ---------- guide & footer ---------- */
+
+.guide {
+  margin-top: 32px;
+}
+
+.guide h2 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.guide details {
+  border-top: 1px solid var(--grid);
+  padding: 10px 0;
+}
+
+.guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.guide p,
+.guide dl,
+.guide ul {
+  max-width: 75ch;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+}
+
+.guide dt {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.guide dd {
+  margin: 2px 0 0;
+}
+
+.guide li {
+  margin-bottom: 4px;
+}
+
+.site-footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  border-top: 1px solid var(--grid);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.site-footer p {
+  margin: 4px 0;
 }

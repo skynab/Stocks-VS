@@ -5,11 +5,13 @@ import { buildTimeSeriesOption, type ChartSeries } from './components/chartOptio
 import { CorrelationMatrix } from './components/CorrelationMatrix'
 import { type DisplayMode, FrequencyControl, ModeControl, RangeControl } from './components/Controls'
 import { EChart } from './components/EChart'
+import { Guide } from './components/Guide'
 import { PairDetail } from './components/PairDetail'
 import { SummaryTable } from './components/SummaryTable'
+import { ThemeToggle } from './components/ThemeToggle'
 import { loadManifest, loadSeries } from './data/loader'
 import type { AssetMeta, AssetSeries, Manifest } from './data/types'
-import { formatDate } from './lib/dates'
+import { formatDate, formatPeriod } from './lib/dates'
 import { formatAxisValue, formatPercent, formatUnitValue, formatValue } from './lib/format'
 import { initialSelection, type Selection, toggleSelection } from './lib/selection'
 import { correlationMatrix } from './lib/stats/analyze'
@@ -18,29 +20,39 @@ import type { Frequency } from './lib/stats/series'
 import { SERIES_SLOTS, useThemeColors } from './lib/theme'
 import {
   type DateRange,
+  deflate,
   percentChange,
   presetRange,
   type RangePreset,
   rebase,
   sliceRange,
 } from './lib/transform'
+import { parseState, serializeState } from './lib/urlState'
 import { useMediaQuery } from './lib/useMediaQuery'
 
-const DEFAULT_ASSETS = ['sp500', 'bitcoin', 'housing', 'gold']
 /** Direct end-of-line labels only when they fit: few series and a wide enough chart. */
 const MAX_END_LABELS = 4
+const CPI_ID = 'cpi'
+
+const initial = parseState(window.location.search)
+
+/** Prices get deflated by CPI; rates and CPI itself don't. */
+const isDeflatable = (m: AssetMeta) => m.kind === 'price' && m.id !== CPI_ID
 
 function App() {
   const [manifest, setManifest] = useState<Manifest | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [selection, setSelection] = useState<Selection>(() => initialSelection(DEFAULT_ASSETS))
+  const [manifestError, setManifestError] = useState<string | null>(null)
+  const [manifestAttempt, setManifestAttempt] = useState(0)
+  const [selection, setSelection] = useState<Selection>(() => initialSelection(initial.assets.slice(0, SERIES_SLOTS)))
   const [series, setSeries] = useState<Record<string, AssetSeries>>({})
-  const [preset, setPreset] = useState<RangePreset | 'custom'>('overlap')
-  const [customRange, setCustomRange] = useState<DateRange | null>(null)
-  const [mode, setMode] = useState<DisplayMode>('rebased')
-  const [logScale, setLogScale] = useState(true)
-  const [frequency, setFrequency] = useState<Frequency>('monthly')
-  const [pair, setPair] = useState<[string, string] | null>(null)
+  const [failed, setFailed] = useState<Record<string, string>>({})
+  const [preset, setPreset] = useState<RangePreset | 'custom'>(initial.preset)
+  const [customRange, setCustomRange] = useState<DateRange | null>(initial.custom)
+  const [mode, setMode] = useState<DisplayMode>(initial.mode)
+  const [logScale, setLogScale] = useState(initial.logScale)
+  const [frequency, setFrequency] = useState<Frequency>(initial.frequency)
+  const [pair, setPair] = useState<[string, string] | null>(initial.pair)
+  const [real, setReal] = useState(initial.real)
 
   const colors = useThemeColors()
   const wide = useMediaQuery('(min-width: 760px)')
@@ -48,39 +60,103 @@ function App() {
   const finePointer = useMediaQuery('(pointer: fine)')
 
   useEffect(() => {
+    let cancelled = false
     loadManifest()
-      .then(setManifest)
-      .catch((e: Error) => setLoadError(e.message))
-  }, [])
+      .then((m) => {
+        if (cancelled) return
+        setManifest(m)
+        // Drop asset ids from a shared link that this data set doesn't have.
+        const known = new Set(m.assets.map((a) => a.id))
+        setSelection((sel) => sel.filter((s) => known.has(s.id)))
+      })
+      .catch((e: Error) => !cancelled && setManifestError(e.message))
+    return () => {
+      cancelled = true
+    }
+  }, [manifestAttempt])
 
   const metaById = useMemo(() => new Map(manifest?.assets.map((a) => [a.id, a]) ?? []), [manifest])
+  const cpiMeta = metaById.get(CPI_ID)
   const selectedMetas = useMemo(
     () => selection.map((s) => metaById.get(s.id)).filter((m): m is AssetMeta => !!m),
     [selection, metaById],
   )
 
-  // Load any selected series that isn't in memory yet.
+  // Load every selected series (plus CPI when adjusting for inflation) that isn't in memory yet.
+  const needed = useMemo(() => {
+    const list = [...selectedMetas]
+    if (real && cpiMeta && !list.includes(cpiMeta)) list.push(cpiMeta)
+    return list
+  }, [selectedMetas, real, cpiMeta])
+
   useEffect(() => {
-    const missing = selectedMetas.filter((m) => !series[m.id])
+    const missing = needed.filter((m) => !series[m.id] && !failed[m.id])
     if (missing.length === 0) return
     let cancelled = false
-    Promise.all(missing.map(loadSeries))
-      .then((loaded) => {
-        if (cancelled) return
-        setSeries((prev) => ({ ...prev, ...Object.fromEntries(loaded.map((s) => [s.meta.id, s])) }))
+    Promise.allSettled(missing.map(loadSeries)).then((results) => {
+      if (cancelled) return
+      const loaded: Record<string, AssetSeries> = {}
+      const errors: Record<string, string> = {}
+      results.forEach((r, i) => {
+        if (r.status === 'fulfilled') loaded[missing[i].id] = r.value
+        else errors[missing[i].id] = String((r.reason as Error)?.message ?? r.reason)
       })
-      .catch((e: Error) => !cancelled && setLoadError(e.message))
+      if (Object.keys(loaded).length) setSeries((prev) => ({ ...prev, ...loaded }))
+      if (Object.keys(errors).length) setFailed((prev) => ({ ...prev, ...errors }))
+    })
     return () => {
       cancelled = true
     }
-  }, [selectedMetas, series])
+  }, [needed, series, failed])
 
-  const range = useMemo(
-    () => (preset === 'custom' ? customRange : presetRange(preset, selectedMetas)),
-    [preset, customRange, selectedMetas],
+  const cpi = series[CPI_ID]
+  const realActive = real && !!cpi
+
+  // Inflation-adjusted copies of the price series, when the toggle is on.
+  const adjusted = useMemo(() => {
+    if (!realActive) return series
+    const out: Record<string, AssetSeries> = {}
+    for (const [id, s] of Object.entries(series)) {
+      out[id] = isDeflatable(s.meta) ? { meta: s.meta, points: deflate(s.points, cpi.points) } : s
+    }
+    return out
+  }, [series, realActive, cpi])
+
+  // Date bounds for presets. With inflation adjustment, prices can't start before CPI does.
+  const rangeMetas = useMemo(
+    () =>
+      real && cpiMeta
+        ? selectedMetas.map((m) => (isDeflatable(m) && m.start < cpiMeta.start ? { ...m, start: cpiMeta.start } : m))
+        : selectedMetas,
+    [selectedMetas, real, cpiMeta],
   )
-  const bounds = useMemo(() => presetRange('all', selectedMetas), [selectedMetas])
-  const loading = selectedMetas.some((m) => !series[m.id])
+  const range = useMemo(
+    () => (preset === 'custom' ? customRange : presetRange(preset, rangeMetas)),
+    [preset, customRange, rangeMetas],
+  )
+  const bounds = useMemo(() => presetRange('all', rangeMetas), [rangeMetas])
+  const loadingMetas = needed.filter((m) => !series[m.id] && !failed[m.id])
+  const loading = loadingMetas.length > 0
+  const failedNames = Object.keys(failed).map((id) => metaById.get(id)?.name ?? id)
+
+  // Keep the URL in sync so the current view can be bookmarked or shared.
+  useEffect(() => {
+    if (!manifest) return
+    const q = serializeState({
+      assets: selection.map((s) => s.id),
+      preset,
+      custom: customRange,
+      mode,
+      logScale,
+      frequency,
+      pair,
+      real,
+    })
+    const url = `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`
+    if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(null, '', url)
+    }
+  }, [manifest, selection, preset, customRange, mode, logScale, frequency, pair, real])
 
   const onToggle = useCallback((id: string) => setSelection((s) => toggleSelection(s, id, SERIES_SLOTS)), [])
   const onPreset = useCallback((p: RangePreset) => setPreset(p), [])
@@ -89,14 +165,15 @@ function App() {
     setPreset('custom')
   }, [])
   const dragZoom = finePointer ? onCustomRange : undefined
+  const onSelectPair = useCallback((a: string, b: string) => setPair([a, b]), [])
 
   // Series ready to draw, in selection order, each with its fixed color.
   const ready = useMemo(
     () =>
       selection
-        .map((s) => ({ data: series[s.id], color: colors.series[s.slot] }))
+        .map((s) => ({ data: adjusted[s.id], color: colors.series[s.slot] }))
         .filter((r): r is { data: AssetSeries; color: string } => !!r.data),
-    [selection, series, colors],
+    [selection, adjusted, colors],
   )
   const priceRows = useMemo(() => ready.filter((r) => r.data.meta.kind === 'price'), [ready])
   const rateRows = useMemo(() => ready.filter((r) => r.data.meta.kind === 'rate'), [ready])
@@ -115,33 +192,17 @@ function App() {
         formatRaw: (v: number) => formatUnitValue(v, data.meta.unit),
       }
     })
-    const endLabels = wide && chartSeries.length <= MAX_END_LABELS
     return buildTimeSeriesOption({
       series: chartSeries,
       range,
       colors,
       logScale: mode === 'rebased' && logScale,
-      endLabels,
+      endLabels: wide && chartSeries.length <= MAX_END_LABELS,
       referenceY: mode === 'rebased' ? 100 : 0,
       formatY: mode === 'rebased' ? formatAxisValue : (v) => formatPercent(v, 0),
       formatTooltipValue: mode === 'rebased' ? formatValue : (v) => formatPercent(v),
     })
   }, [priceRows, range, mode, logScale, colors, wide])
-
-  // The pair shown in detail: the user's pick if both assets are still loaded, else the first two.
-  const activePair = useMemo((): [AssetSeries, AssetSeries] | null => {
-    const byId = new Map(ready.map((r) => [r.data.meta.id, r.data]))
-    if (pair && pair[0] !== pair[1] && byId.has(pair[0]) && byId.has(pair[1])) {
-      return [byId.get(pair[0])!, byId.get(pair[1])!]
-    }
-    return ready.length >= 2 ? [ready[0].data, ready[1].data] : null
-  }, [pair, ready])
-
-  const matrix = useMemo(
-    () => (range && ready.length >= 2 ? correlationMatrix(ready.map((r) => r.data), range, frequency) : null),
-    [ready, range, frequency],
-  )
-  const onSelectPair = useCallback((a: string, b: string) => setPair([a, b]), [])
 
   const rateOption = useMemo(() => {
     if (!range || rateRows.length === 0) return null
@@ -161,174 +222,234 @@ function App() {
     })
   }, [rateRows, range, colors, wide])
 
-  if (loadError) {
-    return (
-      <main className="app">
-        <p className="error">Couldn't load data: {loadError}</p>
-      </main>
-    )
-  }
+  // The pair shown in detail: the user's pick if both assets are still loaded, else the first two.
+  const activePair = useMemo((): [AssetSeries, AssetSeries] | null => {
+    const byId = new Map(ready.map((r) => [r.data.meta.id, r.data]))
+    if (pair && pair[0] !== pair[1] && byId.has(pair[0]) && byId.has(pair[1])) {
+      return [byId.get(pair[0])!, byId.get(pair[1])!]
+    }
+    return ready.length >= 2 ? [ready[0].data, ready[1].data] : null
+  }, [pair, ready])
+
+  const matrix = useMemo(
+    () => (range && ready.length >= 2 ? correlationMatrix(ready.map((r) => r.data), range, frequency) : null),
+    [ready, range, frequency],
+  )
 
   const legendRows = ready.length >= 2 ? ready : []
   const rangeText = range ? `${formatDate(range.from)} – ${formatDate(range.to)}` : ''
+  const realNote = realActive
+    ? ` Prices are adjusted for inflation, in ${formatPeriod(cpi.points[cpi.points.length - 1][0], 'monthly')} dollars.`
+    : ''
 
   return (
-    <main className="app">
-      <header className="app-header">
-        <h1>Stocks-VS</h1>
-        <p className="subtitle">
-          Overlay the history of stocks, crypto, currencies, housing, bonds and commodities, and see how they move
-          together.
-        </p>
-      </header>
+    <>
+      <main className="app">
+        <header className="app-header">
+          <div>
+            <h1>Stocks-VS</h1>
+            <p className="subtitle">
+              Overlay the history of stocks, crypto, currencies, housing, bonds and commodities, and see how they move
+              together.
+            </p>
+          </div>
+          <nav className="header-actions" aria-label="Page">
+            <a href="#guide">How to read this</a>
+            <ThemeToggle />
+          </nav>
+        </header>
 
-      {!manifest ? (
-        <p className="muted">Loading…</p>
-      ) : (
-        <>
-          <section className="controls" aria-label="Chart controls">
-            <AssetPicker
-              assets={manifest.assets}
-              selection={selection}
-              seriesColors={colors.series}
-              max={SERIES_SLOTS}
-              onToggle={onToggle}
-            />
-            <div className="controls-row">
-              <RangeControl
-                preset={preset}
-                range={range}
-                bounds={bounds}
-                onPreset={onPreset}
-                onCustom={onCustomRange}
-              />
-              <ModeControl mode={mode} logScale={logScale} onMode={setMode} onLogScale={setLogScale} />
-              <FrequencyControl frequency={frequency} onFrequency={setFrequency} />
-            </div>
+        {manifestError ? (
+          <section className="card notice notice-error" role="alert">
+            <p>Couldn't load the list of assets: {manifestError}</p>
+            <button type="button" className="button" onClick={() => {
+                setManifestError(null)
+                setManifestAttempt((n) => n + 1)
+              }}>
+              Try again
+            </button>
           </section>
-
-          {selection.length === 0 ? (
-            <section className="card empty">Pick one or more assets above to start.</section>
-          ) : (
-            <div className={loading ? 'is-loading' : undefined} aria-busy={loading}>
-              {legendRows.length > 0 && (
-                <ul className="legend" aria-label="Legend">
-                  {legendRows.map(({ data, color }) => (
-                    <li key={data.meta.id}>
-                      <span className="line-key" style={{ background: color }} aria-hidden="true" />
-                      {data.meta.name}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {priceOption && range && (
-                <section className="card">
-                  <div className="card-head">
-                    <h2>{mode === 'rebased' ? 'Growth of 100' : 'Change since start'}</h2>
-                    <p className="muted">
-                      {rangeText}.{' '}
-                      {mode === 'rebased'
-                        ? 'Each line starts at 100 on its first date in the range.'
-                        : 'Each line starts at 0% on its first date in the range.'}{' '}
-                      {dragZoom && 'Drag across the chart to zoom in.'}
-                    </p>
-                  </div>
-                  <EChart
-                    option={priceOption}
-                    height={wide ? 440 : 320}
-                    ariaLabel={`Price chart, ${rangeText}. Values are listed in the summary table below.`}
-                    onRangeSelect={dragZoom}
-                  />
-                </section>
-              )}
-
-              {rateOption && range && (
-                <section className="card">
-                  <div className="card-head">
-                    <h2>Interest rates</h2>
-                    <p className="muted">
-                      Yields are percentages, not prices, so they get their own chart. When yields rise, bond prices
-                      fall.
-                    </p>
-                  </div>
-                  <EChart
-                    option={rateOption}
-                    height={wide ? 240 : 200}
-                    ariaLabel={`Interest rate chart, ${rangeText}. Values are listed in the summary table below.`}
-                    onRangeSelect={dragZoom}
-                  />
-                </section>
-              )}
-
-              {range && matrix && (
-                <section className="card">
-                  <div className="card-head">
-                    <h2>Correlation of returns</h2>
-                    <p className="muted">
-                      {FREQUENCY_ADJECTIVE[frequency]} returns, {rangeText}. Pairs with monthly data (like home prices
-                      or CPI) are compared monthly. Select a cell to see that pair in detail.
-                    </p>
-                  </div>
-                  <CorrelationMatrix
-                    rows={ready.map((r) => ({ series: r.data, color: r.color }))}
-                    cells={matrix}
-                    selected={activePair && [activePair[0].meta.id, activePair[1].meta.id]}
-                    colors={colors}
-                    onSelect={onSelectPair}
-                  />
-                </section>
-              )}
-
-              {range && activePair && (
-                <PairDetail
-                  a={activePair[0]}
-                  b={activePair[1]}
-                  options={ready.map((r) => ({ id: r.data.meta.id, name: r.data.meta.name }))}
+        ) : !manifest ? (
+          <p className="muted">Loading…</p>
+        ) : (
+          <>
+            <section className="controls" aria-label="Chart controls">
+              <AssetPicker
+                assets={manifest.assets}
+                selection={selection}
+                seriesColors={colors.series}
+                max={SERIES_SLOTS}
+                onToggle={onToggle}
+              />
+              <div className="controls-row">
+                <RangeControl
+                  preset={preset}
                   range={range}
-                  frequency={frequency}
-                  colors={colors}
-                  wide={wide}
-                  onChange={onSelectPair}
-                  onRangeSelect={dragZoom}
+                  bounds={bounds}
+                  onPreset={onPreset}
+                  onCustom={onCustomRange}
                 />
-              )}
+                <ModeControl
+                  mode={mode}
+                  logScale={logScale}
+                  real={real}
+                  onMode={setMode}
+                  onLogScale={setLogScale}
+                  onReal={setReal}
+                />
+                <FrequencyControl frequency={frequency} onFrequency={setFrequency} />
+              </div>
+            </section>
 
-              {range && ready.length > 0 && (
-                <section className="card">
-                  <div className="card-head">
-                    <h2>Summary</h2>
-                    <p className="muted">{rangeText}</p>
-                  </div>
-                  <SummaryTable rows={ready.map((r) => ({ series: r.data, color: r.color }))} range={range} />
-                </section>
-              )}
+            {failedNames.length > 0 && (
+              <section className="card notice notice-error" role="alert">
+                <p>Couldn't load data for {failedNames.join(', ')}.</p>
+                <button type="button" className="button" onClick={() => setFailed({})}>
+                  Try again
+                </button>
+              </section>
+            )}
 
-              {ready.length > 0 && (
-                <section className="sources">
-                  <h2>Data sources</h2>
-                  <ul>
-                    {ready.map(({ data: { meta } }) => (
-                      <li key={meta.id}>
-                        <a href={meta.sourceUrl} target="_blank" rel="noreferrer">
-                          {meta.name}
-                        </a>{' '}
-                        <span className="muted">
-                          · {meta.sourceLabel} ({meta.symbol}), {meta.frequency}, {meta.start.slice(0, 4)}–
-                          {meta.end.slice(0, 4)}
-                          {meta.notes ? `. ${meta.notes}` : ''}
-                        </span>
+            <p className="status muted" aria-live="polite">
+              {loading ? `Loading ${loadingMetas.map((m) => m.short).join(', ')}…` : ''}
+            </p>
+
+            {selection.length === 0 ? (
+              <section className="card empty">Pick one or more assets above to start.</section>
+            ) : (
+              <div className={loading ? 'is-loading' : undefined} aria-busy={loading}>
+                {legendRows.length > 0 && (
+                  <ul className="legend" aria-label="Legend">
+                    {legendRows.map(({ data, color }) => (
+                      <li key={data.meta.id}>
+                        <span className="line-key" style={{ background: color }} aria-hidden="true" />
+                        {data.meta.name}
                       </li>
                     ))}
                   </ul>
-                  <p className="muted">Data updated {formatDate(Date.parse(manifest.generated))}.</p>
-                </section>
-              )}
-            </div>
-          )}
-        </>
-      )}
-    </main>
+                )}
+
+                {priceOption && range && (
+                  <section className="card">
+                    <div className="card-head">
+                      <h2>{mode === 'rebased' ? 'Growth of 100' : 'Change since start'}</h2>
+                      <p className="muted">
+                        {rangeText}.{' '}
+                        {mode === 'rebased'
+                          ? 'Each line starts at 100 on its first date in the range.'
+                          : 'Each line starts at 0% on its first date in the range.'}
+                        {realNote} {dragZoom && 'Drag across the chart to zoom in.'}
+                      </p>
+                    </div>
+                    <EChart
+                      option={priceOption}
+                      height={wide ? 440 : 320}
+                      ariaLabel={`Price chart, ${rangeText}. Values are listed in the summary table below.`}
+                      onRangeSelect={dragZoom}
+                    />
+                  </section>
+                )}
+
+                {rateOption && range && (
+                  <section className="card">
+                    <div className="card-head">
+                      <h2>Interest rates</h2>
+                      <p className="muted">
+                        Yields are percentages, not prices, so they get their own chart. When yields rise, bond prices
+                        fall.
+                      </p>
+                    </div>
+                    <EChart
+                      option={rateOption}
+                      height={wide ? 240 : 200}
+                      ariaLabel={`Interest rate chart, ${rangeText}. Values are listed in the summary table below.`}
+                      onRangeSelect={dragZoom}
+                    />
+                  </section>
+                )}
+
+                {range && matrix && (
+                  <section className="card">
+                    <div className="card-head">
+                      <h2>Correlation of returns</h2>
+                      <p className="muted">
+                        {FREQUENCY_ADJECTIVE[frequency]} returns, {rangeText}. Pairs with monthly data (like home prices
+                        or CPI) are compared monthly. Select a cell to see that pair in detail.
+                        {realActive && ' Prices are inflation-adjusted.'}
+                      </p>
+                    </div>
+                    <CorrelationMatrix
+                      rows={ready.map((r) => ({ series: r.data, color: r.color }))}
+                      cells={matrix}
+                      selected={activePair && [activePair[0].meta.id, activePair[1].meta.id]}
+                      colors={colors}
+                      onSelect={onSelectPair}
+                    />
+                  </section>
+                )}
+
+                {range && activePair && (
+                  <PairDetail
+                    a={activePair[0]}
+                    b={activePair[1]}
+                    options={ready.map((r) => ({ id: r.data.meta.id, name: r.data.meta.name }))}
+                    range={range}
+                    frequency={frequency}
+                    colors={colors}
+                    wide={wide}
+                    onChange={onSelectPair}
+                    onRangeSelect={dragZoom}
+                  />
+                )}
+
+                {range && ready.length > 0 && (
+                  <section className="card">
+                    <div className="card-head">
+                      <h2>Summary</h2>
+                      <p className="muted">
+                        {rangeText}.{realNote}
+                      </p>
+                    </div>
+                    <SummaryTable rows={ready.map((r) => ({ series: r.data, color: r.color }))} range={range} />
+                  </section>
+                )}
+
+                {ready.length > 0 && (
+                  <section className="sources">
+                    <h2>Data sources</h2>
+                    <ul>
+                      {ready.map(({ data: { meta } }) => (
+                        <li key={meta.id}>
+                          <a href={meta.sourceUrl} target="_blank" rel="noreferrer">
+                            {meta.name}
+                          </a>{' '}
+                          <span className="muted">
+                            · {meta.sourceLabel} ({meta.symbol}), {meta.frequency}, {meta.start.slice(0, 4)}–
+                            {meta.end.slice(0, 4)}
+                            {meta.notes ? `. ${meta.notes}` : ''}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="muted">Data updated {formatDate(Date.parse(manifest.generated))}.</p>
+                  </section>
+                )}
+              </div>
+            )}
+
+            <Guide />
+          </>
+        )}
+      </main>
+
+      <footer className="site-footer">
+        <p>
+          For education and curiosity only. Not investment advice. Past relationships between assets don't predict
+          future ones.
+        </p>
+        <p className="muted">Data: FRED (Federal Reserve Bank of St. Louis) and Yahoo Finance.</p>
+      </footer>
+    </>
   )
 }
 

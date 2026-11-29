@@ -49,6 +49,25 @@ export function percentChange(points: Point[]): Point[] {
   return rebase(points).map(([t, v]) => [t, v - 100])
 }
 
+/**
+ * Convert nominal prices to real ones using a monthly price index (CPI), expressed in the money of
+ * the index's latest month: real = nominal × (CPI_latest / CPI_at_t). Each point uses the latest
+ * CPI value dated on or before it (its own month, or the last published month for recent dates).
+ * Points before the index starts are dropped.
+ */
+export function deflate(points: Point[], cpi: Point[]): Point[] {
+  if (cpi.length === 0) return []
+  const ref = cpi[cpi.length - 1][1]
+  const out: Point[] = []
+  let j = -1
+  for (const [t, v] of points) {
+    while (j + 1 < cpi.length && cpi[j + 1][0] <= t) j++
+    if (j < 0) continue
+    out.push([t, v * (ref / cpi[j][1])])
+  }
+  return out
+}
+
 /** Resolve a preset to concrete dates for the given assets. Returns null if there's no data. */
 export function presetRange(preset: RangePreset, metas: AssetMeta[]): DateRange | null {
   if (metas.length === 0) return null

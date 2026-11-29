@@ -108,7 +108,7 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
   plain-English interpretations.
 - **Done when:** picking any two assets shows a complete, correct breakdown.
 
-### Phase 5 — Polish
+### Phase 5 — Polish ✅
 - Inflation-adjust toggle, shareable URLs, explanatory tooltips and a "How to read this" section,
   mobile layout, dark mode, loading and error states, a note on each asset's data source and coverage.
 
