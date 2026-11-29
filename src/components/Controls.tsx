@@ -1,3 +1,4 @@
+import { FREQUENCIES, type Frequency } from '../lib/stats/series'
 import { parseDate, toIsoDate } from '../lib/dates'
 import { type DateRange, RANGE_PRESETS, type RangePreset } from '../lib/transform'
 
@@ -69,6 +70,28 @@ export function RangeControl({ preset, range, bounds, onPreset, onCustom }: Rang
             />
           </label>
         </div>
+      </div>
+    </div>
+  )
+}
+
+interface FrequencyProps {
+  frequency: Frequency
+  onFrequency: (f: Frequency) => void
+}
+
+export function FrequencyControl({ frequency, onFrequency }: FrequencyProps) {
+  return (
+    <div className="control">
+      <span className="control-label" id="freq-label" title="How often returns are measured for correlations">
+        Compare returns
+      </span>
+      <div className="segmented" role="group" aria-labelledby="freq-label">
+        {FREQUENCIES.map((f) => (
+          <button key={f.id} type="button" aria-pressed={frequency === f.id} onClick={() => onFrequency(f.id)}>
+            {f.label}
+          </button>
+        ))}
       </div>
     </div>
   )

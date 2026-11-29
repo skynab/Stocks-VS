@@ -38,3 +38,15 @@ const longFmt = new Intl.DateTimeFormat('en-US', {
 export function formatDate(t: number): string {
   return longFmt.format(t)
 }
+
+const monthFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/**
+ * Label for a resampled period key (see periodKey in stats/series.ts):
+ * daily "Mar 15, 2024", weekly "Week of Mar 11, 2024", monthly "Mar 2024".
+ */
+export function formatPeriod(t: number, freq: 'daily' | 'weekly' | 'monthly'): string {
+  if (freq === 'monthly') return monthFmt.format(t)
+  if (freq === 'weekly') return `Week of ${longFmt.format(t)}`
+  return longFmt.format(t)
+}

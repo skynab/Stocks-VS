@@ -12,6 +12,7 @@ export interface ThemeColors {
   border: string
   /** series[0] is slot 1 */
   series: string[]
+  diverging: { neg: string; mid: string; pos: string }
 }
 
 function readColors(): ThemeColors {
@@ -26,6 +27,7 @@ function readColors(): ThemeColors {
     axis: v('--axis'),
     border: v('--border'),
     series: Array.from({ length: SERIES_SLOTS }, (_, i) => v(`--series-${i + 1}`)),
+    diverging: { neg: v('--div-neg'), mid: v('--div-mid'), pos: v('--div-pos') },
   }
 }
 

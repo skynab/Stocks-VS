@@ -13,7 +13,7 @@ import {
   spearman,
   type Strength,
 } from './correlation'
-import { type AlignedReturns, alignedReturns, type Frequency } from './series'
+import { type AlignedReturns, alignedReturns, effectiveFrequency, type Frequency } from './series'
 import type { Point } from '../../data/types'
 
 /** Fewer paired returns than this and the numbers are too noisy to show. */
@@ -98,25 +98,29 @@ export function analyzePair(
 export interface MatrixCell {
   r: number
   n: number
+  /** Frequency this pair was compared at (may be coarser than requested, see effectiveFrequency). */
+  frequency: Frequency
 }
 
 /**
- * Pairwise Pearson correlations of returns. Each pair uses its own overlapping periods, so cells
- * can rest on different sample sizes (n is reported per cell). cells[i][j] is null if too few.
+ * Pairwise Pearson correlations of returns. Each pair uses its own overlapping periods and its own
+ * effective frequency, so cells can rest on different sample sizes (n is reported per cell).
+ * cells[i][j] is null if there are too few observations.
  */
 export function correlationMatrix(
   series: AssetSeries[],
   range: DateRange,
-  freq: Frequency,
+  requested: Frequency,
 ): (MatrixCell | null)[][] {
   const m = series.length
   const cells: (MatrixCell | null)[][] = Array.from({ length: m }, () => new Array(m).fill(null))
   for (let i = 0; i < m; i++) {
     for (let j = i; j < m; j++) {
-      const ret = pairReturns(series[i], series[j], range, freq)
+      const frequency = effectiveFrequency(requested, series[i].meta, series[j].meta)
+      const ret = pairReturns(series[i], series[j], range, frequency)
       const n = ret.a.length
       const r = n >= MIN_OBSERVATIONS ? pearson(ret.a, ret.b) : NaN
-      const cell = Number.isFinite(r) ? { r, n } : null
+      const cell = Number.isFinite(r) ? { r, n, frequency } : null
       cells[i][j] = cell
       cells[j][i] = cell
     }

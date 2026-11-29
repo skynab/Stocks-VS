@@ -1,8 +1,17 @@
-import { LineChart, type LineSeriesOption } from 'echarts/charts'
+import {
+  BarChart,
+  type BarSeriesOption,
+  LineChart,
+  type LineSeriesOption,
+  ScatterChart,
+  type ScatterSeriesOption,
+} from 'echarts/charts'
 import {
   DataZoomComponent,
   GridComponent,
   type GridComponentOption,
+  MarkAreaComponent,
+  type MarkAreaComponentOption,
   MarkLineComponent,
   type MarkLineComponentOption,
   ToolboxComponent,
@@ -18,6 +27,9 @@ import type { DateRange } from '../lib/transform'
 
 echarts.use([
   LineChart,
+  ScatterChart,
+  BarChart,
+  MarkAreaComponent,
   GridComponent,
   TooltipComponent,
   ToolboxComponent,
@@ -29,6 +41,9 @@ echarts.use([
 
 export type ChartOption = echarts.ComposeOption<
   | LineSeriesOption
+  | ScatterSeriesOption
+  | BarSeriesOption
+  | MarkAreaComponentOption
   | GridComponentOption
   | TooltipComponentOption
   | ToolboxComponentOption

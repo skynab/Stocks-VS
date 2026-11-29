@@ -7,7 +7,7 @@
  * Returns are computed AFTER alignment so each pair of returns covers exactly the same interval,
  * even when one series has gaps.
  */
-import type { AssetKind, Point } from '../../data/types'
+import type { AssetKind, AssetMeta, Point } from '../../data/types'
 
 export type Frequency = 'daily' | 'weekly' | 'monthly'
 
@@ -18,6 +18,27 @@ export const FREQUENCIES: { id: Frequency; label: string; periodsPerYear: number
 ]
 
 const DAY_MS = 86_400_000
+
+const ORDER: Frequency[] = ['daily', 'weekly', 'monthly']
+
+/** The analysis frequency an asset's native data frequency supports. */
+export function nativeFrequency(freq: AssetMeta['frequency']): Frequency {
+  return freq === 'quarterly' ? 'monthly' : freq
+}
+
+/**
+ * The frequency a pair is actually compared at: the requested one, coarsened to the least frequent
+ * of the two assets. Comparing daily S&P returns to monthly home prices would otherwise pair one
+ * day of stock movement with a month of housing movement.
+ */
+export function effectiveFrequency(requested: Frequency, a: AssetMeta, b: AssetMeta): Frequency {
+  const idx = Math.max(
+    ORDER.indexOf(requested),
+    ORDER.indexOf(nativeFrequency(a.frequency)),
+    ORDER.indexOf(nativeFrequency(b.frequency)),
+  )
+  return ORDER[idx]
+}
 
 /** Key identifying the period a UTC timestamp falls in: the day, the Monday of its week, or the 1st of its month. */
 export function periodKey(t: number, freq: Frequency): number {

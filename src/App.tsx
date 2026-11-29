@@ -2,14 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { AssetPicker } from './components/AssetPicker'
 import { buildTimeSeriesOption, type ChartSeries } from './components/chartOptions'
-import { type DisplayMode, ModeControl, RangeControl } from './components/Controls'
+import { CorrelationMatrix } from './components/CorrelationMatrix'
+import { type DisplayMode, FrequencyControl, ModeControl, RangeControl } from './components/Controls'
 import { EChart } from './components/EChart'
+import { PairDetail } from './components/PairDetail'
 import { SummaryTable } from './components/SummaryTable'
 import { loadManifest, loadSeries } from './data/loader'
 import type { AssetMeta, AssetSeries, Manifest } from './data/types'
 import { formatDate } from './lib/dates'
 import { formatAxisValue, formatPercent, formatUnitValue, formatValue } from './lib/format'
 import { initialSelection, type Selection, toggleSelection } from './lib/selection'
+import { correlationMatrix } from './lib/stats/analyze'
+import { FREQUENCY_ADJECTIVE } from './lib/stats/describe'
+import type { Frequency } from './lib/stats/series'
 import { SERIES_SLOTS, useThemeColors } from './lib/theme'
 import {
   type DateRange,
@@ -34,6 +39,8 @@ function App() {
   const [customRange, setCustomRange] = useState<DateRange | null>(null)
   const [mode, setMode] = useState<DisplayMode>('rebased')
   const [logScale, setLogScale] = useState(true)
+  const [frequency, setFrequency] = useState<Frequency>('monthly')
+  const [pair, setPair] = useState<[string, string] | null>(null)
 
   const colors = useThemeColors()
   const wide = useMediaQuery('(min-width: 760px)')
@@ -121,6 +128,21 @@ function App() {
     })
   }, [priceRows, range, mode, logScale, colors, wide])
 
+  // The pair shown in detail: the user's pick if both assets are still loaded, else the first two.
+  const activePair = useMemo((): [AssetSeries, AssetSeries] | null => {
+    const byId = new Map(ready.map((r) => [r.data.meta.id, r.data]))
+    if (pair && pair[0] !== pair[1] && byId.has(pair[0]) && byId.has(pair[1])) {
+      return [byId.get(pair[0])!, byId.get(pair[1])!]
+    }
+    return ready.length >= 2 ? [ready[0].data, ready[1].data] : null
+  }, [pair, ready])
+
+  const matrix = useMemo(
+    () => (range && ready.length >= 2 ? correlationMatrix(ready.map((r) => r.data), range, frequency) : null),
+    [ready, range, frequency],
+  )
+  const onSelectPair = useCallback((a: string, b: string) => setPair([a, b]), [])
+
   const rateOption = useMemo(() => {
     if (!range || rateRows.length === 0) return null
     const chartSeries: ChartSeries[] = rateRows.map(({ data, color }) => ({
@@ -181,6 +203,7 @@ function App() {
                 onCustom={onCustomRange}
               />
               <ModeControl mode={mode} logScale={logScale} onMode={setMode} onLogScale={setLogScale} />
+              <FrequencyControl frequency={frequency} onFrequency={setFrequency} />
             </div>
           </section>
 
@@ -236,6 +259,39 @@ function App() {
                     onRangeSelect={dragZoom}
                   />
                 </section>
+              )}
+
+              {range && matrix && (
+                <section className="card">
+                  <div className="card-head">
+                    <h2>Correlation of returns</h2>
+                    <p className="muted">
+                      {FREQUENCY_ADJECTIVE[frequency]} returns, {rangeText}. Pairs with monthly data (like home prices
+                      or CPI) are compared monthly. Select a cell to see that pair in detail.
+                    </p>
+                  </div>
+                  <CorrelationMatrix
+                    rows={ready.map((r) => ({ series: r.data, color: r.color }))}
+                    cells={matrix}
+                    selected={activePair && [activePair[0].meta.id, activePair[1].meta.id]}
+                    colors={colors}
+                    onSelect={onSelectPair}
+                  />
+                </section>
+              )}
+
+              {range && activePair && (
+                <PairDetail
+                  a={activePair[0]}
+                  b={activePair[1]}
+                  options={ready.map((r) => ({ id: r.data.meta.id, name: r.data.meta.name }))}
+                  range={range}
+                  frequency={frequency}
+                  colors={colors}
+                  wide={wide}
+                  onChange={onSelectPair}
+                  onRangeSelect={dragZoom}
+                />
               )}
 
               {range && ready.length > 0 && (

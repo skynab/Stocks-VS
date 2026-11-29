@@ -103,7 +103,7 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
 - Unit-test every function against known values (e.g. compare with numpy/scipy output).
 - **Done when:** the tests pass and the results match a Python reference calculation.
 
-### Phase 4 — Correlation views
+### Phase 4 — Correlation views ✅
 - Correlation-matrix heatmap, pair detail panel (scatter plot, stats card, rolling and lag charts),
   plain-English interpretations.
 - **Done when:** picking any two assets shows a complete, correct breakdown.

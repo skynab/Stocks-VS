@@ -25,6 +25,9 @@ interface BuildArgs {
   referenceY?: number
   logScale?: boolean
   endLabels?: boolean
+  /** Fixed y-axis bounds (e.g. -1..1 for correlations). */
+  yMin?: number
+  yMax?: number
 }
 
 const DAY_MS = 86_400_000
@@ -121,6 +124,8 @@ export function buildTimeSeriesOption(args: BuildArgs): ChartOption {
             max: (e: { max: number }) => e.max * 1.08,
           }
         : {}),
+      ...(args.yMin != null ? { min: args.yMin } : {}),
+      ...(args.yMax != null ? { max: args.yMax } : {}),
       axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: { ...axisLabel, formatter: (v: number) => args.formatY(v) },
