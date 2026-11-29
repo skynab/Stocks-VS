@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T02:48:07Z",
+  "generated": "2026-11-29T04:21:24Z",
   "assets": [
     {
       "id": "sp500",
@@ -144,7 +144,7 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TLT",
-      "updated": "2026-11-29T02:48:06Z",
+      "updated": "2026-11-29T04:21:23Z",
       "start": "2002-07-30",
       "end": "2026-11-27",
       "count": 6123,
