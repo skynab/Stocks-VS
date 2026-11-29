@@ -93,14 +93,21 @@ function moveText(move: number, kind: AssetKind): string {
 export function describePair(an: PairAnalysis, names: Names): string[] {
   const { a, b } = names
   const freq = FREQUENCY_ADJECTIVE[an.frequency]
+  // Prices have returns; rates (yields, inflation) have changes.
+  const what =
+    names.aKind === 'price' && names.bKind === 'price'
+      ? 'returns of'
+      : names.aKind === 'rate' && names.bKind === 'rate'
+        ? 'changes in'
+        : 'moves in'
   const out: string[] = []
 
   if (an.strength === 'negligible') {
-    out.push(`${freq} returns of ${a} and ${b} show essentially no correlation (r = ${formatR(an.pearson)}).`)
+    out.push(`${freq} ${what} ${a} and ${b} show essentially no correlation (r = ${formatR(an.pearson)}).`)
   } else {
     const dir = an.pearson > 0 ? 'positive' : 'negative'
     const meaning = an.pearson > 0 ? 'they tend to move in the same direction' : 'they tend to move in opposite directions'
-    out.push(`${freq} returns of ${a} and ${b} have a ${an.strength} ${dir} correlation (r = ${formatR(an.pearson)}): ${meaning}.`)
+    out.push(`${freq} ${what} ${a} and ${b} have a ${an.strength} ${dir} correlation (r = ${formatR(an.pearson)}): ${meaning}.`)
   }
 
   if (an.regression && an.strength !== 'negligible') {

@@ -14,6 +14,7 @@
 #   frequency  native frequency of the source data (daily, monthly, quarterly, annual)
 #   currency   optional; set for non-USD amounts (e.g. EUR) so they aren't adjusted with US CPI
 #   shift_years optional; move dates back N years (e.g. survey year -> income year)
+#   transform  optional; "yoy_pct" turns an index into its % change from a year earlier
 #   notes      optional caveat shown on the site
 #   start      optional YYYY-MM-DD; drop observations before this date (e.g. unreliable early data)
 #   invert     optional true; store 1 / value. Used so every currency is "US dollars per 1 unit"
@@ -245,6 +246,30 @@ assets:
     unit: index
     kind: price
     frequency: monthly
+
+  - id: us_inflation
+    name: US Inflation Rate (CPI)
+    short: US inflation
+    category: Economy
+    source: fred
+    symbol: CPIAUCNS
+    transform: yoy_pct
+    unit: percent
+    kind: rate
+    frequency: monthly
+    notes: Headline US inflation, the % change in consumer prices (CPI-U, not seasonally adjusted) from a year earlier, calculated here from the index. October 2025 CPI was never published (government shutdown), so Oct 2026 is measured against a value interpolated between Sep and Nov 2025.
+
+  - id: eu_inflation
+    name: Euro Area Inflation Rate (HICP)
+    short: EU inflation
+    category: Economy
+    source: eurostat
+    symbol: prc_hicp_minr
+    filters: {geo: EA, coicop18: TOTAL, unit: RCH_A}
+    unit: percent
+    kind: rate
+    frequency: monthly
+    notes: Headline euro-area inflation, the % change in the Harmonised Index of Consumer Prices from a year earlier. The European Central Bank aims for 2%.
 
   # Earnings. Household income is only published yearly; wage series come monthly/quarterly.
 

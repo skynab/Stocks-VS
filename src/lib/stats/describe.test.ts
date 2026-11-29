@@ -92,7 +92,7 @@ describe('describePair', () => {
       analysis({ pearson: -0.4, spearman: -0.2, strength: 'moderate', regression: { beta: -0.05, alpha: 0 }, rolling: [[1, -0.7], [2, 0.3]] }),
       { a: 'S&P 500', b: '10Y yield', aKind: 'price', bKind: 'rate' },
     ).join(' ')
-    expect(text).toContain('moderate negative correlation')
+    expect(text).toContain('Monthly moves in S&P 500 and 10Y yield have a moderate negative correlation')
     expect(text).toContain('10Y yield fell about 0.001 pts')
     expect(text).toContain('Spearman correlation (−0.20) differs noticeably')
     expect(text).toContain("isn't stable: over rolling 1-year windows it swung from −0.70 to +0.30")
@@ -115,6 +115,12 @@ describe('effectiveFrequency', () => {
     expect(effectiveFrequency('monthly', meta('daily'), meta('daily'))).toBe('monthly')
     expect(effectiveFrequency('weekly', meta('quarterly'), meta('daily'))).toBe('quarterly')
     expect(effectiveFrequency('daily', meta('monthly'), meta('annual'))).toBe('annual')
+  })
+
+  it('talks about changes, not returns, for two rates', () => {
+    const text = describePair(analysis({}), { a: 'US inflation', b: 'EU inflation', aKind: 'rate', bKind: 'rate' }).join(' ')
+    expect(text).toContain('Monthly changes in US inflation and EU inflation')
+    expect(text).toContain('when US inflation rose 0.1 pts')
   })
 
   it('labels the rolling window by frequency', () => {

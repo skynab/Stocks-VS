@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T04:44:18Z",
+  "generated": "2026-11-29T04:47:42Z",
   "assets": [
     {
       "id": "sp500",
@@ -378,6 +378,44 @@
       "end": "2026-10-01",
       "count": 957,
       "file": "cpi.json"
+    },
+    {
+      "id": "us_inflation",
+      "name": "US Inflation Rate (CPI)",
+      "short": "US inflation",
+      "category": "Economy",
+      "unit": "percent",
+      "kind": "rate",
+      "frequency": "monthly",
+      "symbol": "CPIAUCNS",
+      "notes": "Headline US inflation, the % change in consumer prices (CPI-U, not seasonally adjusted) from a year earlier, calculated here from the index. October 2025 CPI was never published (government shutdown), so Oct 2026 is measured against a value interpolated between Sep and Nov 2025.",
+      "source": "fred",
+      "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
+      "sourceUrl": "https://fred.stlouisfed.org/series/CPIAUCNS",
+      "updated": "2026-11-29T04:47:42Z",
+      "start": "1914-01-01",
+      "end": "2026-10-01",
+      "count": 1353,
+      "file": "us_inflation.json"
+    },
+    {
+      "id": "eu_inflation",
+      "name": "Euro Area Inflation Rate (HICP)",
+      "short": "EU inflation",
+      "category": "Economy",
+      "unit": "percent",
+      "kind": "rate",
+      "frequency": "monthly",
+      "symbol": "prc_hicp_minr",
+      "notes": "Headline euro-area inflation, the % change in the Harmonised Index of Consumer Prices from a year earlier. The European Central Bank aims for 2%.",
+      "source": "eurostat",
+      "sourceLabel": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table",
+      "updated": "2026-11-29T04:46:55Z",
+      "start": "1997-01-01",
+      "end": "2026-10-01",
+      "count": 358,
+      "file": "eu_inflation.json"
     },
     {
       "id": "us_household_income",

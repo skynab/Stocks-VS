@@ -9,8 +9,9 @@ export function Guide() {
         <p>
           Almost everything rises over decades, so two price charts can look "correlated" even when the assets have
           nothing to do with each other. This is called spurious correlation. The correlation numbers here use returns
-          instead: the percentage change from one period to the next (log returns). For interest rates, which are
-          already percentages, they use the change in the rate.
+          instead: the percentage change from one period to the next (log returns). For interest and inflation rates,
+          which are already percentages, they use the change in the rate (for example, inflation going from 3.0% to
+          3.4% is a change of +0.4 points).
         </p>
       </details>
 
@@ -100,7 +101,12 @@ export function Guide() {
       </details>
 
       <details>
-        <summary>Inflation adjustment</summary>
+        <summary>Inflation rates and inflation adjustment</summary>
+        <p>
+          The inflation rates are the headline measures: the percentage change in consumer prices from a year earlier,
+          CPI for the US and HICP for the euro area. The Consumer Price Index entry is the underlying price level
+          itself.
+        </p>
         <p>
           "Adjust for inflation" divides each price by the Consumer Price Index (CPI) and expresses it in dollars of the
           latest CPI month. This changes long-run growth a lot and correlations a little. Interest rates, CPI itself and

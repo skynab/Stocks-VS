@@ -362,16 +362,16 @@ function App() {
                 {rateOption && range && (
                   <section className="card">
                     <div className="card-head">
-                      <h2>Interest rates</h2>
+                      <h2>Rates</h2>
                       <p className="muted">
-                        Yields are percentages, not prices, so they get their own chart. When yields rise, bond prices
-                        fall.
+                        Interest and inflation rates are percentages, not prices, so they get their own chart instead of
+                        a second axis. Their correlations use the change in the rate.
                       </p>
                     </div>
                     <EChart
                       option={rateOption}
                       height={wide ? 240 : 200}
-                      ariaLabel={`Interest rate chart, ${rangeText}. Values are listed in the summary table below.`}
+                      ariaLabel={`Interest and inflation rate chart, ${rangeText}. Values are listed in the summary table below.`}
                       onRangeSelect={dragZoom}
                     />
                   </section>
@@ -381,6 +381,7 @@ function App() {
                   <section className="card">
                     <div className="card-head">
                       <h2>Correlation of returns</h2>
+                      {rateRows.length > 0 && <p className="muted small">For rates, the change in the rate.</p>}
                       <p className="muted">
                         {FREQUENCY_ADJECTIVE[frequency]} returns, {rangeText}. Pairs involving less frequent data (monthly
                         home prices, quarterly or yearly earnings) are compared at that frequency. Select a cell to see

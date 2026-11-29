@@ -229,6 +229,24 @@ def clean(series: pd.Series, asset: dict) -> tuple[pd.Series, list[str]]:
         s = s[~s.index.duplicated(keep="last")]
         notes.append(f"dropped {n_dupes} duplicate dates")
 
+    if asset.get("transform") == "yoy_pct":
+        # Percent change from the same date a year earlier, e.g. CPI index -> inflation rate.
+        targets = s.index - pd.DateOffset(years=1)
+        # A base month can be missing (US CPI for Oct 2025 was never published). Interpolate it from
+        # its neighbours, but only across short gaps, never across a long hole in the data.
+        grid = s.index.union(targets)
+        base = s.reindex(grid).interpolate(method="time", limit_area="inside")
+        obs = s.index.to_series()
+        span = obs.reindex(grid, method="bfill") - obs.reindex(grid, method="ffill")
+        base[(span.dt.days > 62).to_numpy() & ~grid.isin(s.index)] = float("nan")
+        n_interp = int((~targets.isin(s.index) & base.reindex(targets).notna().to_numpy()).sum())
+        s = ((s / base.reindex(targets).to_numpy() - 1) * 100).dropna()
+        notes.append("converted to % change from a year earlier")
+        if n_interp:
+            notes.append(f"{n_interp} year-earlier value(s) interpolated across a one-period gap")
+    elif asset.get("transform"):
+        raise FetchError(f"unknown transform {asset['transform']!r}")
+
     if asset.get("shift_years"):
         # e.g. Eurostat's survey year N reports income earned in year N-1: date it to the income year.
         n = int(asset["shift_years"])
