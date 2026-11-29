@@ -1,13 +1,403 @@
 .app {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 24px 16px 64px;
 }
 
-.placeholder {
-  padding: 32px;
-  border: 1px dashed var(--border);
-  border-radius: 12px;
+.app-header {
+  margin-bottom: 20px;
+}
+
+.app-header h1 {
+  font-size: 1.6rem;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--critical);
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.control-label .muted {
+  font-weight: 400;
+  text-transform: none;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--surface);
+  overflow: hidden;
+}
+
+.segmented button {
+  padding: 6px 12px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.segmented button:last-child {
+  border-right: 0;
+}
+
+.segmented button:hover {
+  background: var(--surface-hover);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.date-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-inputs input {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.checkbox:has(input:disabled) {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* ---------- asset picker ---------- */
+
+.picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.picker legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.picker-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.picker-category {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.9rem;
+}
+
+.chip:hover {
+  background: var(--surface-hover);
+}
+
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chip-on {
+  border-color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.chip-disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.chip-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--axis);
+  flex: none;
+}
+
+.chip-on .chip-key {
+  border-color: transparent;
+}
+
+/* On phones, let all chips flow as one list instead of one block per category. */
+@media (max-width: 600px) {
+  .picker-groups,
+  .chips {
+    display: contents;
+  }
+
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .picker-group {
+    display: contents;
+  }
+
+  .picker-category {
+    display: none;
+  }
+
+  .chip {
+    padding: 4px 10px 4px 8px;
+    font-size: 0.85rem;
+  }
+}
+
+/* ---------- chart cards ---------- */
+
+.card {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.card-head {
+  margin-bottom: 8px;
+}
+
+.card-head h2 {
+  font-size: 1.05rem;
+}
+
+.card-head p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+.empty {
+  padding: 48px 16px;
   text-align: center;
+  color: var(--text-secondary);
+}
+
+.is-loading {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.echart {
+  width: 100%;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.line-key {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  flex: none;
+  vertical-align: middle;
+}
+
+/* ---------- tooltip (built as DOM in chartOptions.ts) ---------- */
+
+.tt {
+  min-width: 180px;
+  font-size: 13px;
+}
+
+.tt-date {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+}
+
+.tt-row {
+  display: grid;
+  grid-template-columns: 14px auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.tt-key {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.tt-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.tt-name {
+  color: var(--text-secondary);
+}
+
+.tt-extra {
+  grid-column: 2 / -1;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- summary table ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.summary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.summary th,
+.summary td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--grid);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.summary thead th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.summary tbody th {
+  font-weight: 600;
+}
+
+.summary tbody th .line-key {
+  margin-right: 8px;
+}
+
+.summary .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary tbody tr:last-child th,
+.summary tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- sources ---------- */
+
+.sources {
+  margin-top: 24px;
+  font-size: 0.85rem;
+}
+
+.sources h2 {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+.sources ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.sources li {
+  margin-bottom: 4px;
 }

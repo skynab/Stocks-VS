@@ -4,6 +4,7 @@
 # Fields:
 #   id         short key, also the output filename (public/data/<id>.json)
 #   name       display name on the site
+#   short      short name for chart labels and tooltips
 #   category   used to group assets in the picker
 #   source     "fred" or "yahoo"
 #   symbol     FRED series ID or Yahoo ticker
@@ -16,6 +17,7 @@
 assets:
   - id: sp500
     name: S&P 500
+    short: S&P 500
     category: Stocks
     source: yahoo
     symbol: ^GSPC
@@ -26,6 +28,7 @@ assets:
 
   - id: nasdaq
     name: Nasdaq Composite
+    short: Nasdaq
     category: Stocks
     source: yahoo
     symbol: ^IXIC
@@ -35,6 +38,7 @@ assets:
 
   - id: bitcoin
     name: Bitcoin
+    short: Bitcoin
     category: Crypto
     source: fred
     symbol: CBBTCUSD
@@ -46,6 +50,7 @@ assets:
 
   - id: usd_index
     name: US Dollar Index (broad)
+    short: US dollar
     category: Currency
     source: fred
     symbol: DTWEXBGS
@@ -55,6 +60,7 @@ assets:
 
   - id: eurusd
     name: EUR / USD
+    short: EUR/USD
     category: Currency
     source: fred
     symbol: DEXUSEU
@@ -64,6 +70,7 @@ assets:
 
   - id: housing
     name: US Home Prices (Case-Shiller)
+    short: Home prices
     category: Real Estate
     source: fred
     symbol: CSUSHPINSA
@@ -74,6 +81,7 @@ assets:
 
   - id: treasury_10y
     name: 10-Year Treasury Yield
+    short: 10Y yield
     category: Bonds
     source: fred
     symbol: DGS10
@@ -84,6 +92,7 @@ assets:
 
   - id: bonds_long
     name: Long-Term Treasury Bonds (TLT)
+    short: TLT bonds
     category: Bonds
     source: yahoo
     symbol: TLT
@@ -94,6 +103,7 @@ assets:
 
   - id: gold
     name: Gold (futures)
+    short: Gold
     category: Commodities
     source: yahoo
     symbol: GC=F
@@ -104,6 +114,7 @@ assets:
 
   - id: oil
     name: Crude Oil (WTI)
+    short: Oil
     category: Commodities
     source: fred
     symbol: DCOILWTICO
@@ -114,6 +125,7 @@ assets:
 
   - id: cpi
     name: Consumer Price Index
+    short: CPI
     category: Economy
     source: fred
     symbol: CPIAUCSL

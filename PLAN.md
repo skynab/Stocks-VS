@@ -60,8 +60,11 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
    - **Rolling correlation**: how the relationship changes over time (e.g. a 12-month window)
    - **Lagged correlation** (optional): does one asset lead the other by N periods?
    - **Beta** (optional): how much asset B moves for each 1% move in asset A
-4. **Overlay display modes:** rebase every series to 100 at the start date (default), % change,
-   log scale, or raw values on two axes. An optional toggle adjusts prices for inflation using CPI.
+4. **Overlay display modes:** "growth of 100" (each series rebased to 100 at the range start, log
+   scale by default) or % change. **No dual-axis charts**: two y-scales on one plot suggest
+   correlations that aren't there. Rates (yields) are percentages, not prices, so they get their own
+   chart below the price chart on the same time axis. An optional toggle adjusts prices for
+   inflation using CPI (Phase 5).
 5. **Plain-English labels** next to the numbers, e.g. "r = 0.42: moderate positive," plus a
    standing note that correlation ≠ causation.
 
@@ -69,7 +72,8 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
 
 - **Controls bar:** asset multi-select, date range (preset buttons 1Y/5Y/10Y/Max plus custom),
   frequency (daily/weekly/monthly), display mode, inflation toggle.
-- **Overlay chart:** all selected assets on one time-series chart, with zoom and pan.
+- **Overlay chart:** all selected price assets on one time-series chart; drag across it to zoom into
+  a period (the lines rebase at the new start). Rates get a separate chart below.
 - **Correlation matrix:** a heatmap of every pair. Clicking a cell opens the details for that pair.
 - **Pair detail panel:** scatter plot of returns with a fitted line, the full statistics, the
   rolling-correlation chart, and the lag chart.
@@ -78,17 +82,17 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
 
 ## 5. Phases
 
-### Phase 0 — Project setup
+### Phase 0 — Project setup ✅
 - Scaffold the Vite + React + TS app, Python `scripts/` folder, `.gitignore`, README.
 - **Done when:** `npm run dev` shows a blank page and `python scripts/fetch_data.py --help` runs.
 
-### Phase 1 — Data pipeline
+### Phase 1 — Data pipeline ✅
 - Write one fetcher per source (FRED, Yahoo) plus a registry of assets (`scripts/assets.yaml`).
 - Clean the data: drop missing values, sort, remove duplicates, check for gaps and outliers.
 - Write the per-asset JSON files and `manifest.json`.
 - **Done when:** one command fetches every asset and the JSON files look right on spot checks.
 
-### Phase 2 — Overlay chart
+### Phase 2 — Overlay chart ✅
 - Load the manifest and data files, then add the asset picker, date range, and display modes
   (rebased to 100, log, % change).
 - **Done when:** you can overlay S&P 500, Bitcoin and housing on one chart and zoom around.

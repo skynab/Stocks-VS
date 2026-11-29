@@ -65,7 +65,7 @@ class FetchError(Exception):
 def load_assets() -> list[dict]:
     with ASSETS_FILE.open(encoding="utf-8") as f:
         assets = yaml.safe_load(f)["assets"]
-    required = {"id", "name", "category", "source", "symbol", "unit", "kind", "frequency"}
+    required = {"id", "name", "short", "category", "source", "symbol", "unit", "kind", "frequency"}
     seen = set()
     for a in assets:
         missing = required - a.keys()
@@ -236,7 +236,7 @@ def validate(s: pd.Series, asset: dict) -> list[str]:
 # Output
 # --------------------------------------------------------------------------------------------
 
-META_FIELDS = ("id", "name", "category", "unit", "kind", "frequency", "symbol", "notes")
+META_FIELDS = ("id", "name", "short", "category", "unit", "kind", "frequency", "symbol", "notes")
 
 
 def build_payload(s: pd.Series, asset: dict) -> dict:
