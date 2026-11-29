@@ -1,0 +1,4 @@
+-r requirements.txt
+# Only needed to regenerate the statistics test reference (stats_reference.py)
+scipy>=1.14
+numpy>=2.0

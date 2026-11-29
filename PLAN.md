@@ -97,7 +97,7 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
   (rebased to 100, log, % change).
 - **Done when:** you can overlay S&P 500, Bitcoin and housing on one chart and zoom around.
 
-### Phase 3 — Statistics engine (TypeScript, with unit tests)
+### Phase 3 — Statistics engine (TypeScript, with unit tests) ✅
 - Resampling and alignment, log returns, Pearson, Spearman, p-values (t-distribution), confidence
   intervals (Fisher z), rolling correlation, lagged correlation.
 - Unit-test every function against known values (e.g. compare with numpy/scipy output).
