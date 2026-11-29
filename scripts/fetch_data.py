@@ -271,12 +271,26 @@ def read_json(path: Path) -> dict | None:
         return None
 
 
+# Yahoo recomputes dividend-adjusted history on every request, so values can wobble in the last
+# rounded digit (~1e-6 relative) with no real change. Differences this small don't count.
+SERIES_REL_TOLERANCE = 1e-5
+
+
+def series_equivalent(old: list, new: list) -> bool:
+    if len(old) != len(new):
+        return False
+    for (d0, v0), (d1, v1) in zip(old, new):
+        if d0 != d1 or abs(v1 - v0) > SERIES_REL_TOLERANCE * max(abs(v0), abs(v1), 1e-9):
+            return False
+    return True
+
+
 def same_content(old: dict | None, new: dict, ignore: str) -> bool:
-    """True if two payloads match apart from one timestamp field."""
+    """True if two payloads match apart from one timestamp field (and rounding noise in "series")."""
     if old is None:
         return False
-    strip = lambda d: {k: v for k, v in d.items() if k != ignore}  # noqa: E731
-    return strip(old) == strip(new)
+    strip = lambda d: {k: v for k, v in d.items() if k not in (ignore, "series")}  # noqa: E731
+    return strip(old) == strip(new) and series_equivalent(old.get("series", []), new.get("series", []))
 
 
 def write_json(path: Path, payload: dict) -> None:
