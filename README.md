@@ -1,0 +1,51 @@
+# Stocks-VS
+
+Overlay the price history of the S&P 500, Bitcoin, the US dollar, housing, bonds, gold and more,
+and measure how closely they move together (Pearson and Spearman correlation, rolling correlation,
+and more).
+
+See [PLAN.md](PLAN.md) for the design and the phased build plan.
+
+## Project layout
+
+```
+public/data/        JSON price files produced by the fetch script (served by the site)
+scripts/            Python data pipeline
+  assets.yaml       registry of assets: source, symbol, frequency, ...
+  fetch_data.py     downloads the data and writes public/data/*.json
+src/                React + TypeScript website
+```
+
+## Setup
+
+Requirements: Node.js 20+ and Python 3.11+.
+
+### Website
+
+```powershell
+npm install
+npm run dev
+```
+
+Then open the URL it prints (http://localhost:5173/Stocks-VS/).
+
+### Data pipeline
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r scripts/requirements.txt
+Copy-Item .env.example .env   # then paste your FRED API key into .env
+.venv\Scripts\python scripts/fetch_data.py --list
+.venv\Scripts\python scripts/fetch_data.py
+```
+
+A free FRED API key is available at https://fred.stlouisfed.org/docs/api/api_key.html
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the local dev server |
+| `npm run build` | Type-check and build the site into `dist/` |
+| `npm run preview` | Serve the built site locally |
+| `npm run lint` | Lint the code with oxlint |

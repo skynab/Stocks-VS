@@ -1,0 +1,112 @@
+# Registry of every asset the site can show.
+# fetch_data.py reads this file and writes one JSON file per asset to public/data/.
+#
+# Fields:
+#   id         short key, also the output filename (public/data/<id>.json)
+#   name       display name on the site
+#   category   used to group assets in the picker
+#   source     "fred" or "yahoo"
+#   symbol     FRED series ID or Yahoo ticker
+#   unit       what the numbers mean (index, usd, percent, ...)
+#   kind       "price" -> correlate log returns; "rate" -> correlate changes in the rate
+#   frequency  native frequency of the source data (daily, monthly, quarterly)
+
+assets:
+  - id: sp500
+    name: S&P 500
+    category: Stocks
+    source: yahoo
+    symbol: ^GSPC
+    unit: index
+    kind: price
+    frequency: daily
+
+  - id: nasdaq
+    name: Nasdaq Composite
+    category: Stocks
+    source: yahoo
+    symbol: ^IXIC
+    unit: index
+    kind: price
+    frequency: daily
+
+  - id: bitcoin
+    name: Bitcoin
+    category: Crypto
+    source: fred
+    symbol: CBBTCUSD
+    unit: usd
+    kind: price
+    frequency: daily
+
+  - id: usd_index
+    name: US Dollar Index (broad)
+    category: Currency
+    source: fred
+    symbol: DTWEXBGS
+    unit: index
+    kind: price
+    frequency: daily
+
+  - id: eurusd
+    name: EUR / USD
+    category: Currency
+    source: fred
+    symbol: DEXUSEU
+    unit: usd_per_eur
+    kind: price
+    frequency: daily
+
+  - id: housing
+    name: US Home Prices (Case-Shiller)
+    category: Real Estate
+    source: fred
+    symbol: CSUSHPINSA
+    unit: index
+    kind: price
+    frequency: monthly
+
+  - id: treasury_10y
+    name: 10-Year Treasury Yield
+    category: Bonds
+    source: fred
+    symbol: DGS10
+    unit: percent
+    kind: rate
+    frequency: daily
+
+  - id: bonds_long
+    name: Long-Term Treasury Bonds (TLT)
+    category: Bonds
+    source: yahoo
+    symbol: TLT
+    unit: usd
+    kind: price
+    frequency: daily
+
+  - id: gold
+    name: Gold (futures)
+    category: Commodities
+    source: yahoo
+    symbol: GC=F
+    unit: usd
+    kind: price
+    frequency: daily
+
+  - id: oil
+    name: Crude Oil (WTI)
+    category: Commodities
+    source: fred
+    symbol: DCOILWTICO
+    unit: usd
+    kind: price
+    frequency: daily
+
+  - id: cpi
+    name: Consumer Price Index
+    category: Economy
+    source: fred
+    symbol: CPIAUCSL
+    unit: index
+    kind: price
+    frequency: monthly
