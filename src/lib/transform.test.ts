@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AssetMeta, Point } from '../data/types'
-import { parseDate, subtractYears, toIsoDate } from './dates'
+import { formatPeriod, parseDate, subtractYears, toIsoDate } from './dates'
 import { formatUnitValue } from './format'
 import { lowerBound, percentChange, presetRange, rebase, sliceRange, summarize } from './transform'
 
@@ -17,6 +17,11 @@ function meta(id: string, start: string, end: string): AssetMeta {
 describe('dates', () => {
   it('round-trips ISO dates in UTC', () => {
     expect(toIsoDate(d('2024-02-29'))).toBe('2024-02-29')
+  })
+  it('labels resampled periods', () => {
+    expect(formatPeriod(d('2026-07-01'), 'quarterly')).toBe('Q3 2026')
+    expect(formatPeriod(d('2024-01-01'), 'annual')).toBe('2024')
+    expect(formatPeriod(d('2024-03-01'), 'monthly')).toBe('Mar 2024')
   })
   it('subtracts years and clamps leap days', () => {
     expect(toIsoDate(subtractYears(d('2024-02-29'), 1))).toBe('2023-02-28')
@@ -107,5 +112,6 @@ describe('formatUnitValue for currencies', () => {
     expect(formatUnitValue(1.0981, 'usd_fx')).toBe('$1.0981')
     expect(formatUnitValue(0.00629882, 'usd_fx')).toBe('$0.006299')
     expect(formatUnitValue(0.149768, 'usd_fx')).toBe('$0.1498')
+    expect(formatUnitValue(22939, 'eur')).toBe('€22,939')
   })
 })

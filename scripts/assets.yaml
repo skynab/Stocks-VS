@@ -6,11 +6,14 @@
 #   name       display name on the site
 #   short      short name for chart labels and tooltips
 #   category   used to group assets in the picker
-#   source     "fred" or "yahoo"
-#   symbol     FRED series ID or Yahoo ticker
+#   source     "fred", "yahoo" or "eurostat"
+#   symbol     FRED series ID, Yahoo ticker, or Eurostat dataset code
+#   filters    eurostat only: dimension values that pin down a single series
 #   unit       what the numbers mean (index, usd, percent, ...)
 #   kind       "price" -> correlate log returns; "rate" -> correlate changes in the rate
-#   frequency  native frequency of the source data (daily, monthly, quarterly)
+#   frequency  native frequency of the source data (daily, monthly, quarterly, annual)
+#   currency   optional; set for non-USD amounts (e.g. EUR) so they aren't adjusted with US CPI
+#   shift_years optional; move dates back N years (e.g. survey year -> income year)
 #   notes      optional caveat shown on the site
 #   start      optional YYYY-MM-DD; drop observations before this date (e.g. unreliable early data)
 #   invert     optional true; store 1 / value. Used so every currency is "US dollars per 1 unit"
@@ -209,3 +212,54 @@ assets:
     unit: index
     kind: price
     frequency: monthly
+
+  # Earnings. Household income is only published yearly; wage series come monthly/quarterly.
+
+  - id: us_household_income
+    name: US Median Household Income
+    short: US income
+    category: Earnings
+    source: fred
+    symbol: MEHOINUSA646N
+    unit: usd
+    kind: price
+    frequency: annual
+    notes: Census Bureau, before taxes, in current dollars. Yearly; each September brings the previous year's figure.
+
+  - id: us_hourly_earnings
+    name: US Average Hourly Earnings
+    short: US wages
+    category: Earnings
+    source: fred
+    symbol: AHETPI
+    unit: usd
+    kind: price
+    frequency: monthly
+    notes: Production and non-supervisory employees in private industry (about 80% of private-sector workers), before taxes, current dollars.
+
+  - id: eu_household_income
+    name: EU Median Household Income
+    short: EU income
+    category: Earnings
+    source: eurostat
+    symbol: ilc_di03
+    filters: {geo: EU27_2020, unit: EUR, age: TOTAL, sex: T, statinfo: MED_EI}
+    shift_years: 1
+    currency: EUR
+    unit: eur
+    kind: price
+    frequency: annual
+    notes: EU-27, after-tax income per adult-equivalent (adjusted for household size), in euros. Eurostat's survey year N reports year N-1 income, so values are dated to the income year. Not adjusted with US CPI.
+
+  - id: eu_wage_index
+    name: Euro Area Wage Index
+    short: EU wages
+    category: Earnings
+    source: eurostat
+    symbol: lc_lci_r2_q
+    filters: {geo: EA20, nace_r2: B-S, lcstruct: D11, unit: I20, s_adj: SCA}
+    currency: EUR
+    unit: index
+    kind: price
+    frequency: quarterly
+    notes: Labour cost index for wages and salaries, euro area (20 countries), industry and services, seasonally adjusted, 2020 = 100. Not adjusted with US CPI.

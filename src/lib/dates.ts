@@ -42,10 +42,13 @@ export function formatDate(t: number): string {
 const monthFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })
 
 /**
- * Label for a resampled period key (see periodKey in stats/series.ts):
- * daily "Mar 15, 2024", weekly "Week of Mar 11, 2024", monthly "Mar 2024".
+ * Label for a resampled period key (see periodKey in stats/series.ts): daily "Mar 15, 2024",
+ * weekly "Week of Mar 11, 2024", monthly "Mar 2024", quarterly "Q1 2024", annual "2024".
  */
-export function formatPeriod(t: number, freq: 'daily' | 'weekly' | 'monthly'): string {
+export function formatPeriod(t: number, freq: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annual'): string {
+  const d = new Date(t)
+  if (freq === 'annual') return String(d.getUTCFullYear())
+  if (freq === 'quarterly') return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`
   if (freq === 'monthly') return monthFmt.format(t)
   if (freq === 'weekly') return `Week of ${longFmt.format(t)}`
   return longFmt.format(t)

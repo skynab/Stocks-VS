@@ -131,6 +131,8 @@ describe('periodKey / resample', () => {
     expect(toIsoDate(periodKey(d('2024-03-17'), 'weekly'))).toBe('2024-03-11') // Sunday -> previous Monday
     expect(toIsoDate(periodKey(d('2024-03-18'), 'weekly'))).toBe('2024-03-18') // Monday -> itself
     expect(toIsoDate(periodKey(d('2024-03-31'), 'monthly'))).toBe('2024-03-01')
+    expect(toIsoDate(periodKey(d('2024-08-15'), 'quarterly'))).toBe('2024-07-01')
+    expect(toIsoDate(periodKey(d('2024-12-31'), 'annual'))).toBe('2024-01-01')
   })
 
   it('keeps the last value in each period', () => {
@@ -259,7 +261,21 @@ describe('analyze helpers', () => {
     }
   })
 
-  it('uses about a year for the default rolling window', () => {
-    expect(ROLLING_WINDOW).toEqual({ daily: 252, weekly: 52, monthly: 12 })
+  it('uses about a year for the default rolling window, longer for sparse data', () => {
+    expect(ROLLING_WINDOW).toEqual({ daily: 252, weekly: 52, monthly: 12, quarterly: 12, annual: 10 })
+  })
+
+  it('compares yearly data year over year', () => {
+    // Daily prices vs a yearly series: annual returns from Dec-31-ish closes, paired by year.
+    const daily = asSeries('sp500')
+    const yearly: AssetSeries = {
+      meta: { id: 'y', name: 'y', short: 'y', kind: 'price', frequency: 'annual' } as AssetMeta,
+      points: Array.from({ length: 12 }, (_, i): Point => [d(`${2014 + i}-01-01`), 100 * 1.03 ** i]),
+    }
+    const ret = alignedReturns(daily.points, 'price', yearly.points, 'price', 'annual')
+    expect(ret.t.map((t) => toIsoDate(t))).toEqual(
+      Array.from({ length: 9 }, (_, i) => `${2017 + i}-01-01`), // sp500 fixture covers 2016-2025
+    )
+    ret.b.forEach((r) => expect(r).toBeCloseTo(Math.log(1.03), 12))
   })
 })

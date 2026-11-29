@@ -26,12 +26,25 @@ export const PERIOD_NOUN: Record<Frequency, [string, string]> = {
   daily: ['day', 'days'],
   weekly: ['week', 'weeks'],
   monthly: ['month', 'months'],
+  quarterly: ['quarter', 'quarters'],
+  annual: ['year', 'years'],
 }
 
 export const FREQUENCY_ADJECTIVE: Record<Frequency, string> = {
   daily: 'Daily',
   weekly: 'Weekly',
   monthly: 'Monthly',
+  quarterly: 'Quarterly',
+  annual: 'Yearly',
+}
+
+/** Length of the default rolling window in words (see ROLLING_WINDOW). */
+export const ROLLING_LABEL: Record<Frequency, string> = {
+  daily: '1-year',
+  weekly: '1-year',
+  monthly: '1-year',
+  quarterly: '3-year',
+  annual: '10-year',
 }
 
 /** Approximate 95% band for a correlation that is really zero: ±1.96/√n. */
@@ -39,9 +52,12 @@ export function noiseBand(n: number): number {
   return 1.96 / Math.sqrt(n)
 }
 
+/** Below this many observations, lag correlations are too noisy to call out (e.g. yearly data). */
+export const MIN_LAG_OBSERVATIONS = 30
+
 /**
- * The non-zero lag with the strongest correlation, if it stands out: beyond the noise band and
- * stronger than the same-period correlation. Otherwise null.
+ * The non-zero lag with the strongest correlation, if it stands out: enough observations, beyond
+ * the noise band, and stronger than the same-period correlation. Otherwise null.
  */
 export function standoutLag(lags: LagPoint[]): LagPoint | null {
   const zero = lags.find((l) => l.lag === 0)
@@ -50,7 +66,7 @@ export function standoutLag(lags: LagPoint[]): LagPoint | null {
     if (l.lag === 0 || !Number.isFinite(l.r)) continue
     if (!best || Math.abs(l.r) > Math.abs(best.r)) best = l
   }
-  if (!best || Math.abs(best.r) <= noiseBand(best.n)) return null
+  if (!best || best.n < MIN_LAG_OBSERVATIONS || Math.abs(best.r) <= noiseBand(best.n)) return null
   if (zero && Math.abs(best.r) <= Math.abs(zero.r)) return null
   return best
 }
@@ -114,11 +130,11 @@ export function describePair(an: PairAnalysis, names: Names): string[] {
     const hi = Math.max(...rs)
     const span = `${formatR(lo)} to ${formatR(hi)}`
     if (lo < -0.1 && hi > 0.1) {
-      out.push(`The relationship isn't stable: over rolling 1-year windows it swung from ${span}, sometimes moving together and sometimes apart.`)
+      out.push(`The relationship isn't stable: over rolling ${ROLLING_LABEL[an.frequency]} windows it swung from ${span}, sometimes moving together and sometimes apart.`)
     } else if (hi - lo >= 0.3) {
-      out.push(`The relationship varied in strength: over rolling 1-year windows it ranged from ${span}.`)
+      out.push(`The relationship varied in strength: over rolling ${ROLLING_LABEL[an.frequency]} windows it ranged from ${span}.`)
     } else {
-      out.push(`The relationship was fairly stable: over rolling 1-year windows it stayed between ${span}.`)
+      out.push(`The relationship was fairly stable: over rolling ${ROLLING_LABEL[an.frequency]} windows it stayed between ${span}.`)
     }
   }
 

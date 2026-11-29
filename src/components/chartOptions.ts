@@ -13,6 +13,8 @@ export interface ChartSeries {
   data: ChartPoint[]
   /** Formats the raw value for the tooltip, e.g. "$59,203". Omit to show only the plotted value. */
   formatRaw?: (v: number) => string
+  /** Formats the date of a stale point in the tooltip's "as of" note (e.g. "2024" for yearly data). */
+  formatAsOf?: (t: number) => string
 }
 
 interface BuildArgs {
@@ -79,7 +81,7 @@ function buildTooltip(params: TooltipParam[], args: BuildArgs): HTMLElement {
 
     const extra: string[] = []
     if (s.formatRaw) extra.push(s.formatRaw(raw))
-    if (Math.abs(t - axisTime) > AS_OF_THRESHOLD_MS) extra.push(`as of ${formatDate(t)}`)
+    if (Math.abs(t - axisTime) > AS_OF_THRESHOLD_MS) extra.push(`as of ${(s.formatAsOf ?? formatDate)(t)}`)
     if (extra.length) row.append(el('span', 'tt-extra', extra.join(' · ')))
     root.append(row)
   }

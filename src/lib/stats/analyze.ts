@@ -19,11 +19,14 @@ import type { Point } from '../../data/types'
 /** Fewer paired returns than this and the numbers are too noisy to show. */
 export const MIN_OBSERVATIONS = 10
 
-/** Default rolling window per frequency: about one year. */
-export const ROLLING_WINDOW: Record<Frequency, number> = { daily: 252, weekly: 52, monthly: 12 }
+/**
+ * Default rolling window per frequency: about one year for daily/weekly/monthly data. Quarterly and
+ * annual data would have too few points in a year, so they use 3 and 10 years.
+ */
+export const ROLLING_WINDOW: Record<Frequency, number> = { daily: 252, weekly: 52, monthly: 12, quarterly: 12, annual: 10 }
 
 /** Default lag range per frequency for the lead/lag chart. */
-export const MAX_LAG: Record<Frequency, number> = { daily: 20, weekly: 12, monthly: 12 }
+export const MAX_LAG: Record<Frequency, number> = { daily: 20, weekly: 12, monthly: 12, quarterly: 8, annual: 5 }
 
 export interface PairStats {
   n: number

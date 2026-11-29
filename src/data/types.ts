@@ -10,7 +10,9 @@ export interface AssetMeta {
   category: string
   unit: string
   kind: AssetKind
-  frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly'
+  frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annual'
+  /** Set for amounts not in US dollars (e.g. 'EUR'); those aren't adjusted with US CPI. */
+  currency?: string
   symbol: string
   notes?: string
   source: string

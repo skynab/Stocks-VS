@@ -2,7 +2,15 @@ import { useMemo } from 'react'
 import type { AssetSeries } from '../data/types'
 import { formatPeriod } from '../lib/dates'
 import { analyzePair } from '../lib/stats/analyze'
-import { describePair, FREQUENCY_ADJECTIVE, formatP, formatR, SIGNIFICANCE_LEVEL } from '../lib/stats/describe'
+import {
+  describePair,
+  FREQUENCY_ADJECTIVE,
+  formatP,
+  formatR,
+  PERIOD_NOUN,
+  ROLLING_LABEL,
+  SIGNIFICANCE_LEVEL,
+} from '../lib/stats/describe'
 import { effectiveFrequency, type Frequency, nativeFrequency } from '../lib/stats/series'
 import type { ThemeColors } from '../lib/theme'
 import type { DateRange } from '../lib/transform'
@@ -47,7 +55,7 @@ export function PairDetail({ a, b, options, range, frequency, colors, wide, onCh
         series: [
           {
             id: 'rolling',
-            name: '1-year correlation',
+            name: `${ROLLING_LABEL[freq]} correlation`,
             color: pointColor,
             data: an.rolling.map(([t, r]) => [t, r, r]),
           },
@@ -61,7 +69,7 @@ export function PairDetail({ a, b, options, range, frequency, colors, wide, onCh
         formatTooltipValue: (v) => formatR(v),
       }),
     }
-  }, [an, a.meta, b.meta, colors, pointColor, range])
+  }, [an, a.meta, b.meta, colors, pointColor, range, freq])
 
   const select = (
     <div className="pair-select">
@@ -175,7 +183,7 @@ export function PairDetail({ a, b, options, range, frequency, colors, wide, onCh
       <div className="pair-grid">
         <div>
           <h3>Returns, {freq}</h3>
-          <p className="muted small">Each dot is one {freq === 'daily' ? 'day' : freq === 'weekly' ? 'week' : 'month'}. The line is the best fit.</p>
+          <p className="muted small">Each dot is one {PERIOD_NOUN[freq][0]}. The line is the best fit.</p>
           <EChart
             option={charts.scatter}
             height={wide ? 360 : 300}
@@ -198,7 +206,7 @@ export function PairDetail({ a, b, options, range, frequency, colors, wide, onCh
       <div className="pair-rolling">
         <h3>Correlation over time</h3>
         <p className="muted small">
-          Correlation over the trailing {an.rollingWindow} {freq === 'daily' ? 'trading days' : freq === 'weekly' ? 'weeks' : 'months'} (about one year) at each date.
+          Correlation over the trailing {an.rollingWindow} {freq === 'daily' ? 'trading days' : PERIOD_NOUN[freq][1]} ({ROLLING_LABEL[freq]} window) at each date.
         </p>
         {an.rolling.length > 0 ? (
           <EChart
@@ -208,7 +216,7 @@ export function PairDetail({ a, b, options, range, frequency, colors, wide, onCh
             onRangeSelect={onRangeSelect}
           />
         ) : (
-          <p className="muted">Not enough data for a one-year window in this range.</p>
+          <p className="muted">Not enough data for a {ROLLING_LABEL[freq]} window in this range.</p>
         )}
       </div>
     </section>

@@ -39,6 +39,8 @@ export function formatUnitValue(v: number, unit: string): string {
   switch (unit) {
     case 'usd':
       return `$${formatValue(v)}`
+    case 'eur':
+      return `€${formatValue(v)}`
     case 'percent':
       return `${fmt2.format(v)}%`
     case 'usd_fx':

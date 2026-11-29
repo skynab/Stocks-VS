@@ -36,8 +36,13 @@ const CPI_ID = 'cpi'
 
 const initial = parseState(window.location.search)
 
-/** Prices get deflated by CPI; rates and CPI itself don't. */
-const isDeflatable = (m: AssetMeta) => m.kind === 'price' && m.id !== CPI_ID
+/** US-dollar prices get deflated by US CPI; rates, CPI itself and non-USD amounts (EU earnings) don't. */
+const isDeflatable = (m: AssetMeta) =>
+  m.kind === 'price' && m.id !== CPI_ID && (!m.currency || m.currency === 'USD')
+
+/** Tooltip "as of" label in the asset's own granularity: "Sep 2026" for monthly data, "2024" for yearly. */
+const asOfFormatter = (m: AssetMeta) => (t: number) =>
+  m.frequency === 'daily' || m.frequency === 'weekly' ? formatDate(t) : formatPeriod(t, m.frequency)
 
 function App() {
   const [manifest, setManifest] = useState<Manifest | null>(null)
@@ -190,6 +195,7 @@ function App() {
         color,
         data: plotted.map(([t, v], i) => [t, v, raw[i][1]]),
         formatRaw: (v: number) => formatUnitValue(v, data.meta.unit),
+        formatAsOf: asOfFormatter(data.meta),
       }
     })
     return buildTimeSeriesOption({
@@ -238,8 +244,11 @@ function App() {
 
   const legendRows = ready.length >= 2 ? ready : []
   const rangeText = range ? `${formatDate(range.from)} – ${formatDate(range.to)}` : ''
+  const hasNonUsd = ready.some((r) => r.data.meta.currency && r.data.meta.currency !== 'USD')
   const realNote = realActive
-    ? ` Prices are adjusted for inflation, in ${formatPeriod(cpi.points[cpi.points.length - 1][0], 'monthly')} dollars.`
+    ? ` Prices are adjusted for inflation, in ${formatPeriod(cpi.points[cpi.points.length - 1][0], 'monthly')} dollars${
+        hasNonUsd ? ' (euro-denominated series are not adjusted)' : ''
+      }.`
     : ''
 
   return (
@@ -373,8 +382,9 @@ function App() {
                     <div className="card-head">
                       <h2>Correlation of returns</h2>
                       <p className="muted">
-                        {FREQUENCY_ADJECTIVE[frequency]} returns, {rangeText}. Pairs with monthly data (like home prices
-                        or CPI) are compared monthly. Select a cell to see that pair in detail.
+                        {FREQUENCY_ADJECTIVE[frequency]} returns, {rangeText}. Pairs involving less frequent data (monthly
+                        home prices, quarterly or yearly earnings) are compared at that frequency. Select a cell to see
+                        that pair in detail.
                         {realActive && ' Prices are inflation-adjusted.'}
                       </p>
                     </div>

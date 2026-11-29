@@ -48,7 +48,7 @@ RETRIES = 3
 MIN_KEEP_RATIO = 0.9
 
 # Data-quality warning thresholds.
-MAX_GAP_DAYS = {"daily": 10, "weekly": 21, "monthly": 62, "quarterly": 120}
+MAX_GAP_DAYS = {"daily": 10, "weekly": 21, "monthly": 62, "quarterly": 120, "annual": 400}
 MAX_ABS_LOG_RETURN = 0.5  # a >~65% jump or >~40% drop in one period is worth a look
 MAX_ABS_RATE_CHANGE = 2.0  # percentage points in one period, for kind == "rate"
 
@@ -152,11 +152,44 @@ def fetch_yahoo(symbol: str) -> pd.Series:
     raise FetchError(f"Yahoo download for {symbol} failed after {RETRIES} attempts: {last_err}")
 
 
-FETCHERS = {"fred": fetch_fred, "yahoo": fetch_yahoo}
+EUROSTAT_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+
+
+def parse_period(code: str) -> pd.Timestamp:
+    """Eurostat time codes -> first day of the period: "2025", "2026-Q3", "2026-03"."""
+    if len(code) == 4:
+        return pd.Timestamp(int(code), 1, 1)
+    year, rest = code.split("-")
+    if rest.startswith("Q"):
+        return pd.Timestamp(int(year), 3 * int(rest[1:]) - 2, 1)
+    return pd.Timestamp(int(year), int(rest), 1)
+
+
+def fetch_eurostat(dataset: str, filters: dict) -> pd.Series:
+    """One series from a Eurostat dataset. The filters must pin every dimension except time."""
+    resp = _http_get(EUROSTAT_API + dataset, {k: str(v) for k, v in filters.items()})
+    data = resp.json()
+    if "value" not in data:
+        raise FetchError(f"Eurostat returned no values for {dataset}: {str(data)[:200]}")
+    for dim, size in zip(data["id"], data["size"]):
+        if dim != "time" and size != 1:
+            raise FetchError(f"Eurostat {dataset}: dimension {dim!r} matches {size} values; add a filter for it")
+    # With every other dimension of size 1, the flat value index is the time position.
+    code_at = {pos: code for code, pos in data["dimension"]["time"]["category"]["index"].items()}
+    items = sorted((parse_period(code_at[int(k)]), float(v)) for k, v in data["value"].items())
+    return pd.Series([v for _, v in items], index=pd.DatetimeIndex([d for d, _ in items]), dtype="float64")
+
+
+FETCHERS = {
+    "fred": lambda a: fetch_fred(a["symbol"]),
+    "yahoo": lambda a: fetch_yahoo(a["symbol"]),
+    "eurostat": lambda a: fetch_eurostat(a["symbol"], a.get("filters", {})),
+}
 
 SOURCE_INFO = {
     "fred": ("FRED, Federal Reserve Bank of St. Louis", "https://fred.stlouisfed.org/series/{symbol}"),
     "yahoo": ("Yahoo Finance", "https://finance.yahoo.com/quote/{symbol}"),
+    "eurostat": ("Eurostat", "https://ec.europa.eu/eurostat/databrowser/view/{symbol}/default/table"),
 }
 
 
@@ -195,6 +228,12 @@ def clean(series: pd.Series, asset: dict) -> tuple[pd.Series, list[str]]:
     if n_dupes:
         s = s[~s.index.duplicated(keep="last")]
         notes.append(f"dropped {n_dupes} duplicate dates")
+
+    if asset.get("shift_years"):
+        # e.g. Eurostat's survey year N reports income earned in year N-1: date it to the income year.
+        n = int(asset["shift_years"])
+        s.index = s.index - pd.DateOffset(years=n)
+        notes.append(f"dates shifted back {n} year(s)")
 
     if asset.get("start"):
         cutoff = pd.Timestamp(str(asset["start"]))
@@ -243,7 +282,7 @@ def validate(s: pd.Series, asset: dict) -> list[str]:
 # Output
 # --------------------------------------------------------------------------------------------
 
-META_FIELDS = ("id", "name", "short", "category", "unit", "kind", "frequency", "symbol", "notes")
+META_FIELDS = ("id", "name", "short", "category", "unit", "kind", "frequency", "symbol", "currency", "notes")
 
 
 def round_value(v: float) -> float:
@@ -338,7 +377,7 @@ def process(asset: dict, force: bool) -> bool:
     print(f"{asset['id']} ({asset['source']}:{asset['symbol']})")
     path = OUTPUT_DIR / f"{asset['id']}.json"
     try:
-        raw = FETCHERS[asset["source"]](asset["symbol"])
+        raw = FETCHERS[asset["source"]](asset)
         s, notes = clean(raw, asset)
     except FetchError as e:
         print(f"    ERROR: {e}; keeping existing file" if path.exists() else f"    ERROR: {e}", file=sys.stderr)

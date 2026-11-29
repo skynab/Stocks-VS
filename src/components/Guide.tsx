@@ -83,11 +83,28 @@ export function Guide() {
       </details>
 
       <details>
+        <summary>Earnings and household income</summary>
+        <p>
+          Household income is only measured once a year, through surveys. US median household income (Census) is
+          before taxes; EU median household income (Eurostat) is after taxes and adjusted for household size, in
+          euros. Because the two are defined differently, compare their growth (the "growth of 100" view), not their
+          levels. Yearly data gives only a few dozen points, so correlations with it are rough, and the latest year is
+          published with a lag of one to two years.
+        </p>
+        <p>
+          The wage series come more often: US average hourly earnings (monthly) and the euro-area wage index
+          (quarterly). They measure individual workers' pay rather than household income, but give far more data
+          points for correlations. A pair is compared at the frequency of its least frequent asset, and the rolling
+          window grows to 3 years for quarterly data and 10 years for yearly data.
+        </p>
+      </details>
+
+      <details>
         <summary>Inflation adjustment</summary>
         <p>
           "Adjust for inflation" divides each price by the Consumer Price Index (CPI) and expresses it in dollars of the
-          latest CPI month. This changes long-run growth a lot and correlations a little. Interest rates and CPI itself
-          aren't adjusted. CPI is monthly and starts in 1947, so earlier prices are dropped while the adjustment is on.
+          latest CPI month. This changes long-run growth a lot and correlations a little. Interest rates, CPI itself and
+          euro-denominated series (EU earnings) aren't adjusted, since US inflation doesn't apply to them. CPI is monthly and starts in 1947, so earlier prices are dropped while the adjustment is on.
         </p>
       </details>
 

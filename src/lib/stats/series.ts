@@ -9,21 +9,22 @@
  */
 import type { AssetKind, AssetMeta, Point } from '../../data/types'
 
-export type Frequency = 'daily' | 'weekly' | 'monthly'
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annual'
 
-export const FREQUENCIES: { id: Frequency; label: string; periodsPerYear: number }[] = [
-  { id: 'daily', label: 'Daily', periodsPerYear: 252 },
-  { id: 'weekly', label: 'Weekly', periodsPerYear: 52 },
-  { id: 'monthly', label: 'Monthly', periodsPerYear: 12 },
+/** Frequencies offered in the "Compare returns" control. Quarterly and annual are only used when an asset's own data is that coarse. */
+export const FREQUENCIES: { id: Frequency; label: string }[] = [
+  { id: 'daily', label: 'Daily' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'monthly', label: 'Monthly' },
 ]
 
 const DAY_MS = 86_400_000
 
-const ORDER: Frequency[] = ['daily', 'weekly', 'monthly']
+const ORDER: Frequency[] = ['daily', 'weekly', 'monthly', 'quarterly', 'annual']
 
 /** The analysis frequency an asset's native data frequency supports. */
 export function nativeFrequency(freq: AssetMeta['frequency']): Frequency {
-  return freq === 'quarterly' ? 'monthly' : freq
+  return freq
 }
 
 /**
@@ -40,7 +41,7 @@ export function effectiveFrequency(requested: Frequency, a: AssetMeta, b: AssetM
   return ORDER[idx]
 }
 
-/** Key identifying the period a UTC timestamp falls in: the day, the Monday of its week, or the 1st of its month. */
+/** Key identifying the period a UTC timestamp falls in: the day, the Monday of its week, or the first day of its month, quarter or year. */
 export function periodKey(t: number, freq: Frequency): number {
   switch (freq) {
     case 'daily':
@@ -54,6 +55,12 @@ export function periodKey(t: number, freq: Frequency): number {
       const d = new Date(t)
       return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)
     }
+    case 'quarterly': {
+      const d = new Date(t)
+      return Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3, 1)
+    }
+    case 'annual':
+      return Date.UTC(new Date(t).getUTCFullYear(), 0, 1)
   }
 }
 

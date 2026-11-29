@@ -57,6 +57,13 @@ describe('standoutLag', () => {
     expect(standoutLag(lags)?.lag).toBe(2)
     expect(noiseBand(400)).toBeCloseTo(0.098, 3)
   })
+  it('ignores lags in tiny samples such as yearly data', () => {
+    const lags = [
+      { lag: 0, r: 0.1, n: 16 },
+      { lag: 1, r: -0.63, n: 15 },
+    ]
+    expect(standoutLag(lags)).toBeNull()
+  })
 })
 
 describe('describePair', () => {
@@ -105,7 +112,14 @@ describe('effectiveFrequency', () => {
   it('coarsens to the least frequent asset', () => {
     expect(effectiveFrequency('daily', meta('daily'), meta('daily'))).toBe('daily')
     expect(effectiveFrequency('daily', meta('daily'), meta('monthly'))).toBe('monthly')
-    expect(effectiveFrequency('weekly', meta('quarterly'), meta('daily'))).toBe('monthly')
     expect(effectiveFrequency('monthly', meta('daily'), meta('daily'))).toBe('monthly')
+    expect(effectiveFrequency('weekly', meta('quarterly'), meta('daily'))).toBe('quarterly')
+    expect(effectiveFrequency('daily', meta('monthly'), meta('annual'))).toBe('annual')
+  })
+
+  it('labels the rolling window by frequency', () => {
+    const text = describePair(analysis({ frequency: 'annual' }), names).join(' ')
+    expect(text).toContain('over rolling 10-year windows')
+    expect(text).toContain('in years when S&P 500 rose 1%')
   })
 })
