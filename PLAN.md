@@ -112,7 +112,7 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
 - Inflation-adjust toggle, shareable URLs, explanatory tooltips and a "How to read this" section,
   mobile layout, dark mode, loading and error states, a note on each asset's data source and coverage.
 
-### Phase 6 — Deploy and automate
+### Phase 6 — Deploy and automate ✅
 - GitHub Actions workflow 1: build the site and deploy it to GitHub Pages on every push to `main`.
 - GitHub Actions workflow 2: run the fetch script daily and commit the data if it changed.
 - **Done when:** the site is live at `https://<user>.github.io/Stocks-VS/` and refreshes on its own.

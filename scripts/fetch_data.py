@@ -264,6 +264,21 @@ def existing_count(path: Path) -> int | None:
         return None
 
 
+def read_json(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def same_content(old: dict | None, new: dict, ignore: str) -> bool:
+    """True if two payloads match apart from one timestamp field."""
+    if old is None:
+        return False
+    strip = lambda d: {k: v for k, v in d.items() if k != ignore}  # noqa: E731
+    return strip(old) == strip(new)
+
+
 def write_json(path: Path, payload: dict) -> None:
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8", newline="\n")
@@ -282,7 +297,9 @@ def write_manifest(assets: list[dict]) -> int:
         data["file"] = path.name
         entries.append(data)
     manifest = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "assets": entries}
-    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    # Leave the file alone when only the timestamp would change, so scheduled runs don't commit noise.
+    if not same_content(read_json(MANIFEST_FILE), manifest, ignore="generated"):
+        MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return len(entries)
 
 
@@ -316,6 +333,10 @@ def process(asset: dict, force: bool) -> bool:
         return False
 
     payload = build_payload(s, asset)
+    # Keep the old file (and its "updated" timestamp) when the data itself hasn't changed.
+    if same_content(read_json(path), payload, ignore="updated"):
+        print(f"    unchanged ({payload['count']} points, through {payload['end']})")
+        return True
     write_json(path, payload)
     size_kb = path.stat().st_size / 1024
     print(f"    {payload['count']} points, {payload['start']} -> {payload['end']}, {size_kb:.0f} KB")

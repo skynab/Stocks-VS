@@ -71,6 +71,19 @@ data than before, the existing file is kept and the script exits with status 1.
 | `npm run lint` | Lint the code with oxlint |
 | `npm test` | Run the unit tests (Vitest) |
 
+## Deployment
+
+The site is published at https://skynab.github.io/Stocks-VS/ by two GitHub Actions workflows:
+
+| Workflow | When | What it does |
+|---|---|---|
+| `.github/workflows/deploy.yml` | Every push to `main`, or run by hand | Lints, tests, builds and publishes `dist/` to GitHub Pages |
+| `.github/workflows/update-data.yml` | Daily at 23:17 UTC, or run by hand | Runs `fetch_data.py`, commits changed data files, then triggers a deploy |
+
+GitHub Pages must be set to deploy from GitHub Actions (Settings → Pages → Source). If some assets
+fail to download, the data workflow keeps their previous files, commits the rest, and finishes
+with an error so the failure shows up in the Actions tab.
+
 ## Statistics
 
 The correlation engine lives in `src/lib/stats/`. Prices are compared by log returns and yields by
