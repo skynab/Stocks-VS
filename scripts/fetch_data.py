@@ -266,7 +266,7 @@ def existing_count(path: Path) -> int | None:
 
 def write_json(path: Path, payload: dict) -> None:
     tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+    tmp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8", newline="\n")
     tmp.replace(path)
 
 
@@ -282,7 +282,7 @@ def write_manifest(assets: list[dict]) -> int:
         data["file"] = path.name
         entries.append(data)
     manifest = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "assets": entries}
-    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return len(entries)
 
 

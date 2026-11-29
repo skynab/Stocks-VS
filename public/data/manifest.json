@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T02:10:13Z",
+  "generated": "2026-11-29T02:11:15Z",
   "assets": [
     {
       "id": "sp500",
@@ -100,7 +100,7 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CSUSHPINSA",
-      "updated": "2026-11-29T02:09:24Z",
+      "updated": "2026-11-29T02:11:14Z",
       "start": "1987-01-01",
       "end": "2026-09-01",
       "count": 477,
@@ -189,7 +189,7 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CPIAUCSL",
-      "updated": "2026-11-29T02:09:26Z",
+      "updated": "2026-11-29T02:11:15Z",
       "start": "1947-01-01",
       "end": "2026-10-01",
       "count": 957,
