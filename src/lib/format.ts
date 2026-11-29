@@ -32,6 +32,8 @@ export function formatPoints(v: number): string {
   return `${v > 0 ? '+' : ''}${fmt2.format(v)} pts`
 }
 
+const fxSmall = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4, minimumSignificantDigits: 4 })
+
 /** Raw asset value with its unit. */
 export function formatUnitValue(v: number, unit: string): string {
   switch (unit) {
@@ -39,8 +41,9 @@ export function formatUnitValue(v: number, unit: string): string {
       return `$${formatValue(v)}`
     case 'percent':
       return `${fmt2.format(v)}%`
-    case 'usd_per_eur':
-      return `$${num(4).format(v)}`
+    case 'usd_fx':
+      // US dollars per unit of a currency: $1.0981 per euro, $0.006299 per yen.
+      return Math.abs(v) >= 0.1 ? `$${num(4).format(v)}` : `$${fxSmall.format(v)}`
     default:
       return formatValue(v)
   }

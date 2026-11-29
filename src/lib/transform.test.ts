@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AssetMeta, Point } from '../data/types'
 import { parseDate, subtractYears, toIsoDate } from './dates'
+import { formatUnitValue } from './format'
 import { lowerBound, percentChange, presetRange, rebase, sliceRange, summarize } from './transform'
 
 const d = parseDate
@@ -98,5 +99,13 @@ describe('summarize', () => {
   it('skips CAGR for very short spans and needs 2 points', () => {
     expect(summarize(pts(['2020-01-01', 1], ['2020-01-15', 2]), 'price')!.annualized).toBeNull()
     expect(summarize(pts(['2020-01-01', 1]), 'price')).toBeNull()
+  })
+})
+
+describe('formatUnitValue for currencies', () => {
+  it('shows 4 decimals for normal rates and 4 significant digits for tiny ones', () => {
+    expect(formatUnitValue(1.0981, 'usd_fx')).toBe('$1.0981')
+    expect(formatUnitValue(0.00629882, 'usd_fx')).toBe('$0.006299')
+    expect(formatUnitValue(0.149768, 'usd_fx')).toBe('$0.1498')
   })
 })

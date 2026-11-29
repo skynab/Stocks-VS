@@ -67,6 +67,22 @@ export function Guide() {
       </details>
 
       <details>
+        <summary>Reading currencies</summary>
+        <p>
+          An exchange rate is the price of one currency in another. "EUR/USD = 1.10" means one euro costs 1.10 US
+          dollars. Markets quote some currencies the other way round (USD/JPY = 158 means 158 yen per dollar), so to
+          keep things consistent every currency here is shown as <strong>US dollars per one unit</strong>: the yen is
+          about $0.0063. A rising line always means that currency got stronger against the dollar.
+        </p>
+        <p>
+          The US Dollar Index works the opposite way: it measures the dollar against a basket of currencies, so it rises
+          when the dollar strengthens. Expect it to correlate negatively with the individual currencies. The Chinese
+          yuan is managed by China's central bank and was pegged to the dollar from 1994 to 2005, so it moves much less
+          than the others.
+        </p>
+      </details>
+
+      <details>
         <summary>Inflation adjustment</summary>
         <p>
           "Adjust for inflation" divides each price by the Consumer Price Index (CPI) and expresses it in dollars of the

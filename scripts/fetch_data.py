@@ -183,6 +183,13 @@ def clean(series: pd.Series, asset: dict) -> tuple[pd.Series, list[str]]:
             notes.append(f"dropped {len(bad)} non-positive prices (log returns undefined): {dates}")
             s = s[s > 0]
 
+    if asset.get("invert"):
+        # e.g. FRED quotes yen per dollar; store dollars per yen so every currency reads the same way.
+        if (s <= 0).any():
+            raise FetchError("cannot invert a series with non-positive values")
+        s = 1.0 / s
+        notes.append("inverted (1 / value)")
+
     s = s.sort_index()
     n_dupes = int(s.index.duplicated(keep="last").sum())
     if n_dupes:
@@ -239,6 +246,11 @@ def validate(s: pd.Series, asset: dict) -> list[str]:
 META_FIELDS = ("id", "name", "short", "category", "unit", "kind", "frequency", "symbol", "notes")
 
 
+def round_value(v: float) -> float:
+    """4 decimals for ordinary values; 6 significant digits below 1 (e.g. $0.006712 per yen)."""
+    return round(v, 4) if abs(v) >= 1 else float(f"{v:.6g}")
+
+
 def build_payload(s: pd.Series, asset: dict) -> dict:
     source_label, url_template = SOURCE_INFO[asset["source"]]
     meta = {k: asset[k] for k in META_FIELDS if k in asset}
@@ -251,7 +263,7 @@ def build_payload(s: pd.Series, asset: dict) -> dict:
         "start": f"{s.index[0]:%Y-%m-%d}",
         "end": f"{s.index[-1]:%Y-%m-%d}",
         "count": int(len(s)),
-        "series": [[f"{d:%Y-%m-%d}", round(float(v), 4)] for d, v in s.items()],
+        "series": [[f"{d:%Y-%m-%d}", round_value(float(v))] for d, v in s.items()],
     }
 
 

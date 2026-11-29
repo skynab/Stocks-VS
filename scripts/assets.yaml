@@ -13,6 +13,8 @@
 #   frequency  native frequency of the source data (daily, monthly, quarterly)
 #   notes      optional caveat shown on the site
 #   start      optional YYYY-MM-DD; drop observations before this date (e.g. unreliable early data)
+#   invert     optional true; store 1 / value. Used so every currency is "US dollars per 1 unit"
+#              (FRED quotes some, like the yen, the other way round: units per US dollar)
 
 assets:
   - id: sp500
@@ -57,16 +59,91 @@ assets:
     unit: index
     kind: price
     frequency: daily
+    notes: The dollar against a trade-weighted basket of currencies. Rising means the dollar strengthened.
+
+  # Currencies below are all stored as US dollars per 1 unit of the currency, so a rising line
+  # always means that currency strengthened against the dollar.
 
   - id: eurusd
-    name: EUR / USD
-    short: EUR/USD
+    name: Euro (EUR/USD)
+    short: Euro
     category: Currency
     source: fred
     symbol: DEXUSEU
-    unit: usd_per_eur
+    unit: usd_fx
     kind: price
     frequency: daily
+    notes: US dollars per euro. Rising means the euro strengthened against the dollar. Starts 1999.
+
+  - id: gbpusd
+    name: British Pound (GBP/USD)
+    short: Pound
+    category: Currency
+    source: fred
+    symbol: DEXUSUK
+    unit: usd_fx
+    kind: price
+    frequency: daily
+    notes: US dollars per pound. Rising means the pound strengthened against the dollar.
+
+  - id: jpyusd
+    name: Japanese Yen (JPY/USD)
+    short: Yen
+    category: Currency
+    source: fred
+    symbol: DEXJPUS
+    invert: true
+    unit: usd_fx
+    kind: price
+    frequency: daily
+    notes: US dollars per yen (FRED quotes yen per dollar; inverted here). Rising means the yen strengthened.
+
+  - id: chfusd
+    name: Swiss Franc (CHF/USD)
+    short: Franc
+    category: Currency
+    source: fred
+    symbol: DEXSZUS
+    invert: true
+    unit: usd_fx
+    kind: price
+    frequency: daily
+    notes: US dollars per franc (FRED quotes francs per dollar; inverted here). Rising means the franc strengthened.
+
+  - id: cadusd
+    name: Canadian Dollar (CAD/USD)
+    short: Canadian $
+    category: Currency
+    source: fred
+    symbol: DEXCAUS
+    invert: true
+    unit: usd_fx
+    kind: price
+    frequency: daily
+    notes: US dollars per Canadian dollar (FRED quotes the reverse; inverted here). Rising means the Canadian dollar strengthened.
+
+  - id: audusd
+    name: Australian Dollar (AUD/USD)
+    short: Aussie $
+    category: Currency
+    source: fred
+    symbol: DEXUSAL
+    unit: usd_fx
+    kind: price
+    frequency: daily
+    notes: US dollars per Australian dollar. Rising means the Australian dollar strengthened.
+
+  - id: cnyusd
+    name: Chinese Yuan (CNY/USD)
+    short: Yuan
+    category: Currency
+    source: fred
+    symbol: DEXCHUS
+    invert: true
+    unit: usd_fx
+    kind: price
+    frequency: daily
+    notes: US dollars per yuan (FRED quotes yuan per dollar; inverted here). Managed by China's central bank and pegged to the dollar 1994–2005, so it moves less freely than the others.
 
   - id: housing
     name: US Home Prices (Case-Shiller)
