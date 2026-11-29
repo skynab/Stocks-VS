@@ -20,7 +20,7 @@ the US dollar, housing, bonds, gold, …) and measures how closely they move tog
 
 ## 2. Data sources (candidate list, to be verified in Phase 1)
 
-Most series come from **FRED** (St. Louis Fed). It's free but needs an API key.
+Most series come from **FRED** (St. Louis Fed). Its public CSV download needs no API key (verified in Phase 1); a key is optional and only used as a fallback.
 
 | Asset | Source / series | Frequency | Notes |
 |---|---|---|---|
@@ -80,7 +80,6 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
 
 ### Phase 0 — Project setup
 - Scaffold the Vite + React + TS app, Python `scripts/` folder, `.gitignore`, README.
-- Get a free FRED API key and store it in `.env` locally (git-ignored) and in GitHub Secrets later.
 - **Done when:** `npm run dev` shows a blank page and `python scripts/fetch_data.py --help` runs.
 
 ### Phase 1 — Data pipeline
@@ -123,5 +122,5 @@ Plus a `manifest.json` that lists every asset with its metadata and date range.
 ## 6. Open questions to confirm before Phase 0
 1. Is the stack OK (React + TypeScript + Python), or would you prefer something else?
 2. Is GitHub Pages OK for hosting? The repo would need to be public on a free GitHub plan.
-3. Are you OK signing up for a free FRED API key (takes about 2 minutes)?
+3. ~~FRED API key~~ — not needed; FRED's CSV download works without one.
 4. Any assets to add to or drop from the list in section 2?

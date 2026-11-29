@@ -1,43 +1,334 @@
 """Download historical prices for every asset in assets.yaml and write them to public/data/.
 
 Usage:
-    python scripts/fetch_data.py            # fetch every asset
+    python scripts/fetch_data.py                     # fetch every asset
     python scripts/fetch_data.py --only sp500 bitcoin
-    python scripts/fetch_data.py --list     # show the asset registry
+    python scripts/fetch_data.py --list              # show the asset registry
 
-FRED series need a free API key in the FRED_API_KEY environment variable (or a .env file in the
-repo root). Get one at https://fred.stlouisfed.org/docs/api/api_key.html
+Sources:
+    fred   FRED (St. Louis Fed). Uses the public CSV download, which needs no key. If
+           FRED_API_KEY is set (env var or .env in the repo root), the official API is used as a
+           fallback when the CSV download fails.
+    yahoo  Yahoo Finance via the yfinance package (unofficial). Prices are adjusted for splits
+           and dividends, so ETFs like TLT reflect total return.
+
+Each asset is written to public/data/<id>.json, and public/data/manifest.json lists every asset
+file that exists. If a download fails, or returns much less data than the file already on disk,
+the existing file is kept and the script exits with status 1 after processing the other assets.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
+import json
+import math
 import os
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
+import pandas as pd
+import requests
 import yaml
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_FILE = Path(__file__).resolve().parent / "assets.yaml"
 OUTPUT_DIR = ROOT / "public" / "data"
+MANIFEST_FILE = OUTPUT_DIR / "manifest.json"
+
+USER_AGENT = "stocks-vs-data-fetcher/1.0"
+HTTP_TIMEOUT = 60
+RETRIES = 3
+
+# Refuse to overwrite an existing file if the new download has fewer than this share of its points.
+MIN_KEEP_RATIO = 0.9
+
+# Data-quality warning thresholds.
+MAX_GAP_DAYS = {"daily": 10, "weekly": 21, "monthly": 62, "quarterly": 120}
+MAX_ABS_LOG_RETURN = 0.5  # a >~65% jump or >~40% drop in one period is worth a look
+MAX_ABS_RATE_CHANGE = 2.0  # percentage points in one period, for kind == "rate"
+
+
+class FetchError(Exception):
+    pass
+
+
+# --------------------------------------------------------------------------------------------
+# Registry
+# --------------------------------------------------------------------------------------------
 
 
 def load_assets() -> list[dict]:
     with ASSETS_FILE.open(encoding="utf-8") as f:
-        return yaml.safe_load(f)["assets"]
+        assets = yaml.safe_load(f)["assets"]
+    required = {"id", "name", "category", "source", "symbol", "unit", "kind", "frequency"}
+    seen = set()
+    for a in assets:
+        missing = required - a.keys()
+        if missing:
+            raise ValueError(f"asset {a.get('id', '?')} is missing fields: {sorted(missing)}")
+        if a["id"] in seen:
+            raise ValueError(f"duplicate asset id: {a['id']}")
+        if a["source"] not in FETCHERS:
+            raise ValueError(f"asset {a['id']}: unknown source {a['source']!r}")
+        if a["kind"] not in ("price", "rate"):
+            raise ValueError(f"asset {a['id']}: kind must be 'price' or 'rate'")
+        seen.add(a["id"])
+    return assets
 
 
-def fetch_asset(asset: dict) -> None:
-    # Implemented in Phase 1 (FRED + Yahoo fetchers, cleaning, JSON output).
-    raise NotImplementedError(f"Fetching is not implemented yet ({asset['source']}:{asset['symbol']})")
+# --------------------------------------------------------------------------------------------
+# Fetchers: each returns a float Series indexed by a tz-naive DatetimeIndex (one row per date)
+# --------------------------------------------------------------------------------------------
+
+
+def _http_get(url: str, params: dict | None = None) -> requests.Response:
+    last_err: Exception | None = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            resp = requests.get(url, params=params, timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT})
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as e:
+            last_err = e
+            status = getattr(e.response, "status_code", None)
+            if status is not None and 400 <= status < 500 and status != 429:
+                break  # client errors (bad series id, bad key) won't fix themselves
+            if attempt < RETRIES:
+                time.sleep(2**attempt)
+    raise FetchError(f"GET {url} failed: {last_err}")
+
+
+def _fred_csv(symbol: str) -> pd.Series:
+    resp = _http_get("https://fred.stlouisfed.org/graph/fredgraph.csv", {"id": symbol})
+    df = pd.read_csv(io.StringIO(resp.text), na_values=["."])
+    if df.shape[1] != 2 or symbol not in df.columns:
+        raise FetchError(f"unexpected FRED CSV columns for {symbol}: {list(df.columns)}")
+    return pd.Series(df[symbol].to_numpy(), index=pd.to_datetime(df.iloc[:, 0]), dtype="float64")
+
+
+def _fred_api(symbol: str, api_key: str) -> pd.Series:
+    resp = _http_get(
+        "https://api.stlouisfed.org/fred/series/observations",
+        {"series_id": symbol, "api_key": api_key, "file_type": "json"},
+    )
+    obs = resp.json().get("observations", [])
+    values = pd.to_numeric(pd.Series([o["value"] for o in obs]), errors="coerce")
+    return pd.Series(values.to_numpy(), index=pd.to_datetime([o["date"] for o in obs]), dtype="float64")
+
+
+def fetch_fred(symbol: str) -> pd.Series:
+    try:
+        return _fred_csv(symbol)
+    except FetchError as csv_err:
+        api_key = os.getenv("FRED_API_KEY")
+        if not api_key:
+            raise
+        print(f"    CSV download failed ({csv_err}); trying the FRED API", file=sys.stderr)
+        return _fred_api(symbol, api_key)
+
+
+def fetch_yahoo(symbol: str) -> pd.Series:
+    import yfinance as yf  # imported lazily: slow to import and only needed for Yahoo assets
+
+    last_err: Exception | None = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            df = yf.Ticker(symbol).history(period="max", interval="1d", auto_adjust=True)
+            if df.empty:
+                raise FetchError(f"Yahoo returned no data for {symbol}")
+            close = df["Close"]
+            # Yahoo timestamps are exchange-local midnight; keep only the calendar date.
+            dates = pd.to_datetime(close.index.strftime("%Y-%m-%d"))
+            return pd.Series(close.to_numpy(), index=dates, dtype="float64")
+        except Exception as e:  # yfinance raises a variety of exception types
+            last_err = e
+            if attempt < RETRIES:
+                time.sleep(2**attempt)
+    raise FetchError(f"Yahoo download for {symbol} failed after {RETRIES} attempts: {last_err}")
+
+
+FETCHERS = {"fred": fetch_fred, "yahoo": fetch_yahoo}
+
+SOURCE_INFO = {
+    "fred": ("FRED, Federal Reserve Bank of St. Louis", "https://fred.stlouisfed.org/series/{symbol}"),
+    "yahoo": ("Yahoo Finance", "https://finance.yahoo.com/quote/{symbol}"),
+}
+
+
+# --------------------------------------------------------------------------------------------
+# Cleaning and validation
+# --------------------------------------------------------------------------------------------
+
+
+def clean(series: pd.Series, asset: dict) -> tuple[pd.Series, list[str]]:
+    """Drop missing/invalid values, sort, and de-duplicate. Returns the series and a list of notes."""
+    notes: list[str] = []
+    s = series.copy()
+    s.index = pd.DatetimeIndex(s.index).normalize()
+
+    n_missing = int(s.isna().sum())
+    s = s.dropna()
+    if n_missing:
+        notes.append(f"dropped {n_missing} missing values (holidays / no observation)")
+
+    if asset["kind"] == "price":
+        bad = s[s <= 0]
+        if len(bad):
+            dates = ", ".join(f"{d:%Y-%m-%d}={v:g}" for d, v in bad.head(5).items())
+            notes.append(f"dropped {len(bad)} non-positive prices (log returns undefined): {dates}")
+            s = s[s > 0]
+
+    s = s.sort_index()
+    n_dupes = int(s.index.duplicated(keep="last").sum())
+    if n_dupes:
+        s = s[~s.index.duplicated(keep="last")]
+        notes.append(f"dropped {n_dupes} duplicate dates")
+
+    if asset.get("start"):
+        cutoff = pd.Timestamp(str(asset["start"]))
+        n_before = int((s.index < cutoff).sum())
+        if n_before:
+            s = s[s.index >= cutoff]
+            notes.append(f"dropped {n_before} observations before configured start {cutoff:%Y-%m-%d}")
+
+    # Never publish an observation dated in the future.
+    today = pd.Timestamp(datetime.now(timezone.utc).date())
+    s = s[s.index <= today]
+
+    if s.empty:
+        raise FetchError("no valid observations after cleaning")
+    return s, notes
+
+
+def validate(s: pd.Series, asset: dict) -> list[str]:
+    """Return human-readable warnings about gaps and suspicious jumps. Does not modify the data."""
+    warnings: list[str] = []
+
+    max_gap = MAX_GAP_DAYS.get(asset["frequency"])
+    if max_gap and len(s) > 1:
+        gaps = s.index.to_series().diff().dt.days
+        big = gaps[gaps > max_gap]
+        if len(big):
+            examples = ", ".join(f"{int(g)}d before {d:%Y-%m-%d}" for d, g in big.head(3).items())
+            warnings.append(f"{len(big)} gap(s) longer than {max_gap} days: {examples}")
+
+    if asset["kind"] == "price":
+        moves = (s / s.shift(1)).apply(math.log).dropna()
+        big = moves[moves.abs() > MAX_ABS_LOG_RETURN]
+        label = "log return"
+    else:
+        moves = s.diff().dropna()
+        big = moves[moves.abs() > MAX_ABS_RATE_CHANGE]
+        label = "change"
+    if len(big):
+        examples = ", ".join(f"{d:%Y-%m-%d} ({v:+.2f})" for d, v in big.head(3).items())
+        warnings.append(f"{len(big)} period(s) with {label} beyond threshold: {examples}")
+
+    return warnings
+
+
+# --------------------------------------------------------------------------------------------
+# Output
+# --------------------------------------------------------------------------------------------
+
+META_FIELDS = ("id", "name", "category", "unit", "kind", "frequency", "symbol", "notes")
+
+
+def build_payload(s: pd.Series, asset: dict) -> dict:
+    source_label, url_template = SOURCE_INFO[asset["source"]]
+    meta = {k: asset[k] for k in META_FIELDS if k in asset}
+    return {
+        **meta,
+        "source": asset["source"],
+        "sourceLabel": source_label,
+        "sourceUrl": url_template.format(symbol=quote(asset["symbol"], safe="")),
+        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "start": f"{s.index[0]:%Y-%m-%d}",
+        "end": f"{s.index[-1]:%Y-%m-%d}",
+        "count": int(len(s)),
+        "series": [[f"{d:%Y-%m-%d}", round(float(v), 4)] for d, v in s.items()],
+    }
+
+
+def existing_count(path: Path) -> int | None:
+    if not path.exists():
+        return None
+    try:
+        return int(json.loads(path.read_text(encoding="utf-8"))["count"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def write_json(path: Path, payload: dict) -> None:
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(path)
+
+
+def write_manifest(assets: list[dict]) -> int:
+    """List every asset (in registry order) whose data file exists, with metadata but no series."""
+    entries = []
+    for asset in assets:
+        path = OUTPUT_DIR / f"{asset['id']}.json"
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.pop("series", None)
+        data["file"] = path.name
+        entries.append(data)
+    manifest = {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "assets": entries}
+    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return len(entries)
+
+
+# --------------------------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------------------------
+
+
+def process(asset: dict, force: bool) -> bool:
+    print(f"{asset['id']} ({asset['source']}:{asset['symbol']})")
+    path = OUTPUT_DIR / f"{asset['id']}.json"
+    try:
+        raw = FETCHERS[asset["source"]](asset["symbol"])
+        s, notes = clean(raw, asset)
+    except FetchError as e:
+        print(f"    ERROR: {e}; keeping existing file" if path.exists() else f"    ERROR: {e}", file=sys.stderr)
+        return False
+
+    for note in notes:
+        print(f"    note: {note}")
+    for warning in validate(s, asset):
+        print(f"    warning: {warning}")
+
+    old = existing_count(path)
+    if old and not force and len(s) < old * MIN_KEEP_RATIO:
+        print(
+            f"    ERROR: new data has {len(s)} points vs {old} on disk; keeping existing file "
+            "(use --force to overwrite)",
+            file=sys.stderr,
+        )
+        return False
+
+    payload = build_payload(s, asset)
+    write_json(path, payload)
+    size_kb = path.stat().st_size / 1024
+    print(f"    {payload['count']} points, {payload['start']} -> {payload['end']}, {size_kb:.0f} KB")
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fetch historical asset prices into public/data/.")
     parser.add_argument("--only", nargs="+", metavar="ID", help="fetch only these asset ids")
     parser.add_argument("--list", action="store_true", help="list the assets in assets.yaml and exit")
+    parser.add_argument(
+        "--force", action="store_true", help="overwrite files even if the new download is much smaller"
+    )
     args = parser.parse_args(argv)
 
     load_dotenv(ROOT / ".env")
@@ -48,19 +339,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{a['id']:<14} {a['source']:<6} {a['symbol']:<11} {a['frequency']:<9} {a['name']}")
         return 0
 
+    selected = assets
     if args.only:
         unknown = set(args.only) - {a["id"] for a in assets}
         if unknown:
             parser.error(f"unknown asset id(s): {', '.join(sorted(unknown))}")
-        assets = [a for a in assets if a["id"] in args.only]
-
-    if any(a["source"] == "fred" for a in assets) and not os.getenv("FRED_API_KEY"):
-        print("FRED_API_KEY is not set. Copy .env.example to .env and add your key.", file=sys.stderr)
-        return 1
+        selected = [a for a in assets if a["id"] in args.only]
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for asset in assets:
-        fetch_asset(asset)
+    failed = [a["id"] for a in selected if not process(a, args.force)]
+
+    n = write_manifest(assets)
+    print(f"\nmanifest.json lists {n} asset(s)")
+    if failed:
+        print(f"FAILED: {', '.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 
