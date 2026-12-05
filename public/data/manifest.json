@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T11:32:18Z",
+  "generated": "2026-12-05T04:20:06Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,10 +14,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-03T22:06:48Z",
+      "updated": "2026-12-05T04:20:00Z",
       "start": "1927-12-30",
-      "end": "2026-12-03",
-      "count": 24849,
+      "end": "2026-12-04",
+      "count": 24850,
       "file": "sp500.json"
     },
     {
@@ -32,10 +32,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EIXIC",
-      "updated": "2026-12-03T22:06:48Z",
+      "updated": "2026-12-05T04:20:00Z",
       "start": "1971-02-05",
-      "end": "2026-12-03",
-      "count": 14075,
+      "end": "2026-12-04",
+      "count": 14076,
       "file": "nasdaq.json"
     },
     {
@@ -51,10 +51,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBBTCUSD",
-      "updated": "2026-12-04T11:32:13Z",
+      "updated": "2026-12-05T04:20:00Z",
       "start": "2015-02-01",
-      "end": "2026-12-03",
-      "count": 4323,
+      "end": "2026-12-04",
+      "count": 4324,
       "file": "bitcoin.json"
     },
     {
@@ -70,10 +70,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBETHUSD",
-      "updated": "2026-12-04T11:32:14Z",
+      "updated": "2026-12-05T04:20:00Z",
       "start": "2016-05-18",
-      "end": "2026-12-03",
-      "count": 3849,
+      "end": "2026-12-04",
+      "count": 3850,
       "file": "ethereum.json"
     },
     {
@@ -89,9 +89,9 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-04T11:32:14Z",
+      "updated": "2026-12-05T04:20:01Z",
       "start": "2017-11-09",
-      "end": "2026-12-04",
+      "end": "2026-12-05",
       "count": 3313,
       "file": "xrp.json"
     },
@@ -108,9 +108,9 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-04T11:32:14Z",
+      "updated": "2026-12-05T04:20:01Z",
       "start": "2020-04-10",
-      "end": "2026-12-04",
+      "end": "2026-12-05",
       "count": 2430,
       "file": "solana.json"
     },
@@ -298,10 +298,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
-      "updated": "2026-12-03T22:06:51Z",
+      "updated": "2026-12-05T04:20:03Z",
       "start": "1962-01-02",
-      "end": "2026-12-02",
-      "count": 16214,
+      "end": "2026-12-03",
+      "count": 16215,
       "file": "treasury_10y.json"
     },
     {
@@ -317,10 +317,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TLT",
-      "updated": "2026-12-03T22:06:52Z",
+      "updated": "2026-12-05T04:20:03Z",
       "start": "2002-07-30",
-      "end": "2026-12-03",
-      "count": 6127,
+      "end": "2026-12-04",
+      "count": 6128,
       "file": "bonds_long.json"
     },
     {
@@ -336,7 +336,7 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
-      "updated": "2026-12-04T11:32:16Z",
+      "updated": "2026-12-05T04:20:03Z",
       "start": "2000-08-30",
       "end": "2026-12-04",
       "count": 6592,
@@ -449,10 +449,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/AHETPI",
-      "updated": "2026-11-29T04:40:35Z",
+      "updated": "2026-12-05T04:20:05Z",
       "start": "1964-01-01",
-      "end": "2026-10-01",
-      "count": 754,
+      "end": "2026-11-01",
+      "count": 755,
       "file": "us_hourly_earnings.json"
     },
     {
