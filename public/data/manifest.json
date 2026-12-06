@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T04:20:06Z",
+  "generated": "2026-12-06T03:55:32Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,10 +14,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-05T04:20:00Z",
-      "start": "1927-12-30",
+      "updated": "2026-12-06T03:55:27Z",
+      "start": "1928-01-03",
       "end": "2026-12-04",
-      "count": 24850,
+      "count": 24849,
       "file": "sp500.json"
     },
     {
@@ -51,10 +51,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBBTCUSD",
-      "updated": "2026-12-05T04:20:00Z",
+      "updated": "2026-12-06T03:55:27Z",
       "start": "2015-02-01",
-      "end": "2026-12-04",
-      "count": 4324,
+      "end": "2026-12-05",
+      "count": 4325,
       "file": "bitcoin.json"
     },
     {
@@ -70,10 +70,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBETHUSD",
-      "updated": "2026-12-05T04:20:00Z",
+      "updated": "2026-12-06T03:55:28Z",
       "start": "2016-05-18",
-      "end": "2026-12-04",
-      "count": 3850,
+      "end": "2026-12-05",
+      "count": 3851,
       "file": "ethereum.json"
     },
     {
@@ -89,10 +89,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-05T04:20:01Z",
+      "updated": "2026-12-06T03:55:28Z",
       "start": "2017-11-09",
-      "end": "2026-12-05",
-      "count": 3313,
+      "end": "2026-12-06",
+      "count": 3314,
       "file": "xrp.json"
     },
     {
@@ -108,10 +108,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-05T04:20:01Z",
+      "updated": "2026-12-06T03:55:28Z",
       "start": "2020-04-10",
-      "end": "2026-12-05",
-      "count": 2430,
+      "end": "2026-12-06",
+      "count": 2431,
       "file": "solana.json"
     },
     {
@@ -336,7 +336,7 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
-      "updated": "2026-12-05T04:20:03Z",
+      "updated": "2026-12-06T03:55:30Z",
       "start": "2000-08-30",
       "end": "2026-12-04",
       "count": 6592,
