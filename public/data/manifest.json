@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T08:11:36Z",
+  "generated": "2026-12-09T07:40:41Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,10 +14,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-08T08:11:22Z",
+      "updated": "2026-12-09T07:40:33Z",
       "start": "1928-01-03",
-      "end": "2026-12-07",
-      "count": 24850,
+      "end": "2026-12-08",
+      "count": 24851,
       "file": "sp500.json"
     },
     {
@@ -32,10 +32,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EIXIC",
-      "updated": "2026-12-08T08:11:22Z",
+      "updated": "2026-12-09T07:40:33Z",
       "start": "1971-02-05",
-      "end": "2026-12-07",
-      "count": 14077,
+      "end": "2026-12-08",
+      "count": 14078,
       "file": "nasdaq.json"
     },
     {
@@ -89,10 +89,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-08T08:11:25Z",
+      "updated": "2026-12-09T07:40:34Z",
       "start": "2017-11-09",
-      "end": "2026-12-08",
-      "count": 3317,
+      "end": "2026-12-09",
+      "count": 3318,
       "file": "xrp.json"
     },
     {
@@ -108,10 +108,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-08T08:11:25Z",
+      "updated": "2026-12-09T07:40:35Z",
       "start": "2020-04-10",
-      "end": "2026-12-08",
-      "count": 2434,
+      "end": "2026-12-09",
+      "count": 2435,
       "file": "solana.json"
     },
     {
@@ -146,10 +146,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXUSEU",
-      "updated": "2026-12-01T11:46:45Z",
+      "updated": "2026-12-09T07:40:35Z",
       "start": "1999-01-04",
-      "end": "2026-11-23",
-      "count": 6994,
+      "end": "2026-12-04",
+      "count": 7002,
       "file": "eurusd.json"
     },
     {
@@ -165,10 +165,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXUSUK",
-      "updated": "2026-12-01T11:46:45Z",
+      "updated": "2026-12-09T07:40:35Z",
       "start": "1971-01-04",
-      "end": "2026-11-23",
-      "count": 14015,
+      "end": "2026-12-04",
+      "count": 14023,
       "file": "gbpusd.json"
     },
     {
@@ -184,10 +184,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXJPUS",
-      "updated": "2026-12-01T11:46:45Z",
+      "updated": "2026-12-09T07:40:35Z",
       "start": "1971-01-04",
-      "end": "2026-11-23",
-      "count": 14009,
+      "end": "2026-12-04",
+      "count": 14017,
       "file": "jpyusd.json"
     },
     {
@@ -203,10 +203,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXSZUS",
-      "updated": "2026-12-01T11:46:46Z",
+      "updated": "2026-12-09T07:40:35Z",
       "start": "1971-01-04",
-      "end": "2026-11-23",
-      "count": 14015,
+      "end": "2026-12-04",
+      "count": 14023,
       "file": "chfusd.json"
     },
     {
@@ -222,10 +222,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXCAUS",
-      "updated": "2026-12-01T11:46:46Z",
+      "updated": "2026-12-09T07:40:36Z",
       "start": "1971-01-04",
-      "end": "2026-11-23",
-      "count": 14021,
+      "end": "2026-12-04",
+      "count": 14029,
       "file": "cadusd.json"
     },
     {
@@ -241,10 +241,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXUSAL",
-      "updated": "2026-12-01T11:46:46Z",
+      "updated": "2026-12-09T07:40:36Z",
       "start": "1971-01-04",
-      "end": "2026-11-23",
-      "count": 14008,
+      "end": "2026-12-04",
+      "count": 14016,
       "file": "audusd.json"
     },
     {
@@ -260,10 +260,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DEXCHUS",
-      "updated": "2026-12-01T11:46:47Z",
+      "updated": "2026-12-09T07:40:36Z",
       "start": "1981-01-02",
-      "end": "2026-11-23",
-      "count": 11455,
+      "end": "2026-12-04",
+      "count": 11463,
       "file": "cnyusd.json"
     },
     {
@@ -298,10 +298,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
-      "updated": "2026-12-08T08:11:33Z",
+      "updated": "2026-12-09T07:40:38Z",
       "start": "1962-01-02",
-      "end": "2026-12-04",
-      "count": 16216,
+      "end": "2026-12-07",
+      "count": 16217,
       "file": "treasury_10y.json"
     },
     {
@@ -317,10 +317,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TLT",
-      "updated": "2026-12-08T08:11:33Z",
+      "updated": "2026-12-09T07:40:39Z",
       "start": "2002-07-30",
-      "end": "2026-12-07",
-      "count": 6129,
+      "end": "2026-12-08",
+      "count": 6130,
       "file": "bonds_long.json"
     },
     {
@@ -336,10 +336,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
-      "updated": "2026-12-08T08:11:33Z",
+      "updated": "2026-12-09T07:40:39Z",
       "start": "2000-08-30",
-      "end": "2026-12-08",
-      "count": 6594,
+      "end": "2026-12-09",
+      "count": 6595,
       "file": "gold.json"
     },
     {
