@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T07:40:41Z",
+  "generated": "2026-12-10T11:16:54Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,9 +14,9 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-09T07:40:33Z",
-      "start": "1928-01-03",
-      "end": "2026-12-08",
+      "updated": "2026-12-10T11:16:49Z",
+      "start": "1928-01-04",
+      "end": "2026-12-09",
       "count": 24851,
       "file": "sp500.json"
     },
@@ -32,10 +32,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EIXIC",
-      "updated": "2026-12-09T07:40:33Z",
+      "updated": "2026-12-10T11:16:49Z",
       "start": "1971-02-05",
-      "end": "2026-12-08",
-      "count": 14078,
+      "end": "2026-12-09",
+      "count": 14079,
       "file": "nasdaq.json"
     },
     {
@@ -51,10 +51,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBBTCUSD",
-      "updated": "2026-12-08T08:11:24Z",
+      "updated": "2026-12-10T11:16:49Z",
       "start": "2015-02-01",
-      "end": "2026-12-07",
-      "count": 4327,
+      "end": "2026-12-09",
+      "count": 4329,
       "file": "bitcoin.json"
     },
     {
@@ -70,10 +70,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBETHUSD",
-      "updated": "2026-12-08T08:11:25Z",
+      "updated": "2026-12-10T11:16:50Z",
       "start": "2016-05-18",
-      "end": "2026-12-07",
-      "count": 3853,
+      "end": "2026-12-09",
+      "count": 3855,
       "file": "ethereum.json"
     },
     {
@@ -89,10 +89,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-09T07:40:34Z",
+      "updated": "2026-12-10T11:16:50Z",
       "start": "2017-11-09",
-      "end": "2026-12-09",
-      "count": 3318,
+      "end": "2026-12-10",
+      "count": 3319,
       "file": "xrp.json"
     },
     {
@@ -108,10 +108,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-09T07:40:35Z",
+      "updated": "2026-12-10T11:16:50Z",
       "start": "2020-04-10",
-      "end": "2026-12-09",
-      "count": 2435,
+      "end": "2026-12-10",
+      "count": 2436,
       "file": "solana.json"
     },
     {
@@ -298,10 +298,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DGS10",
-      "updated": "2026-12-09T07:40:38Z",
+      "updated": "2026-12-10T11:16:51Z",
       "start": "1962-01-02",
-      "end": "2026-12-07",
-      "count": 16217,
+      "end": "2026-12-08",
+      "count": 16218,
       "file": "treasury_10y.json"
     },
     {
@@ -317,10 +317,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TLT",
-      "updated": "2026-12-09T07:40:39Z",
+      "updated": "2026-12-10T11:16:52Z",
       "start": "2002-07-30",
-      "end": "2026-12-08",
-      "count": 6130,
+      "end": "2026-12-09",
+      "count": 6131,
       "file": "bonds_long.json"
     },
     {
@@ -336,10 +336,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
-      "updated": "2026-12-09T07:40:39Z",
+      "updated": "2026-12-10T11:16:52Z",
       "start": "2000-08-30",
-      "end": "2026-12-09",
-      "count": 6595,
+      "end": "2026-12-10",
+      "count": 6596,
       "file": "gold.json"
     },
     {
@@ -355,10 +355,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/DCOILWTICO",
-      "updated": "2026-12-03T22:06:52Z",
+      "updated": "2026-12-10T11:16:52Z",
       "start": "1986-01-02",
-      "end": "2026-12-01",
-      "count": 9555,
+      "end": "2026-12-08",
+      "count": 9560,
       "file": "oil.json"
     },
     {
