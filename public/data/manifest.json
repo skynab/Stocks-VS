@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T02:17:09Z",
+  "generated": "2026-12-19T02:06:28Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,9 +14,9 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-18T02:17:03Z",
-      "start": "1928-01-12",
-      "end": "2026-12-17",
+      "updated": "2026-12-19T02:06:20Z",
+      "start": "1928-01-13",
+      "end": "2026-12-18",
       "count": 24851,
       "file": "sp500.json"
     },
@@ -32,10 +32,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EIXIC",
-      "updated": "2026-12-18T02:17:03Z",
+      "updated": "2026-12-19T02:06:21Z",
       "start": "1971-02-05",
-      "end": "2026-12-17",
-      "count": 14085,
+      "end": "2026-12-18",
+      "count": 14086,
       "file": "nasdaq.json"
     },
     {
@@ -89,10 +89,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-18T02:17:04Z",
+      "updated": "2026-12-19T02:06:21Z",
       "start": "2017-11-09",
-      "end": "2026-12-18",
-      "count": 3326,
+      "end": "2026-12-19",
+      "count": 3327,
       "file": "xrp.json"
     },
     {
@@ -108,10 +108,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-18T02:17:05Z",
+      "updated": "2026-12-19T02:06:21Z",
       "start": "2020-04-10",
-      "end": "2026-12-18",
-      "count": 2443,
+      "end": "2026-12-19",
+      "count": 2444,
       "file": "solana.json"
     },
     {
@@ -317,10 +317,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TLT",
-      "updated": "2026-12-17T03:15:00Z",
+      "updated": "2026-12-19T02:06:22Z",
       "start": "2002-07-30",
-      "end": "2026-12-16",
-      "count": 6136,
+      "end": "2026-12-17",
+      "count": 6137,
       "file": "bonds_long.json"
     },
     {
@@ -336,10 +336,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
-      "updated": "2026-12-18T02:17:07Z",
+      "updated": "2026-12-19T02:06:22Z",
       "start": "2000-08-30",
-      "end": "2026-12-17",
-      "count": 6601,
+      "end": "2026-12-18",
+      "count": 6602,
       "file": "gold.json"
     },
     {
