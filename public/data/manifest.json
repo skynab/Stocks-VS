@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19T02:06:28Z",
+  "generated": "2026-12-20T01:54:15Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,10 +14,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-19T02:06:20Z",
-      "start": "1928-01-13",
+      "updated": "2026-12-20T01:54:09Z",
+      "start": "1928-01-16",
       "end": "2026-12-18",
-      "count": 24851,
+      "count": 24850,
       "file": "sp500.json"
     },
     {
@@ -89,10 +89,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-19T02:06:21Z",
+      "updated": "2026-12-20T01:54:10Z",
       "start": "2017-11-09",
-      "end": "2026-12-19",
-      "count": 3327,
+      "end": "2026-12-20",
+      "count": 3328,
       "file": "xrp.json"
     },
     {
@@ -108,10 +108,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-19T02:06:21Z",
+      "updated": "2026-12-20T01:54:11Z",
       "start": "2020-04-10",
-      "end": "2026-12-19",
-      "count": 2444,
+      "end": "2026-12-20",
+      "count": 2445,
       "file": "solana.json"
     },
     {
@@ -317,10 +317,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/TLT",
-      "updated": "2026-12-19T02:06:22Z",
+      "updated": "2026-12-20T01:54:12Z",
       "start": "2002-07-30",
-      "end": "2026-12-17",
-      "count": 6137,
+      "end": "2026-12-18",
+      "count": 6138,
       "file": "bonds_long.json"
     },
     {
@@ -336,7 +336,7 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
-      "updated": "2026-12-19T02:06:22Z",
+      "updated": "2026-12-20T01:54:13Z",
       "start": "2000-08-30",
       "end": "2026-12-18",
       "count": 6602,
