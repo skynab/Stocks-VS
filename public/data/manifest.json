@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25T03:03:28Z",
+  "generated": "2026-12-26T02:57:46Z",
   "assets": [
     {
       "id": "sp500",
@@ -14,10 +14,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/%5EGSPC",
-      "updated": "2026-12-25T03:03:22Z",
-      "start": "1928-01-19",
+      "updated": "2026-12-26T02:57:38Z",
+      "start": "1928-01-20",
       "end": "2026-12-24",
-      "count": 24851,
+      "count": 24850,
       "file": "sp500.json"
     },
     {
@@ -51,10 +51,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBBTCUSD",
-      "updated": "2026-12-25T03:03:23Z",
+      "updated": "2026-12-26T02:57:39Z",
       "start": "2015-02-01",
-      "end": "2026-12-24",
-      "count": 4344,
+      "end": "2026-12-25",
+      "count": 4345,
       "file": "bitcoin.json"
     },
     {
@@ -70,10 +70,10 @@
       "source": "fred",
       "sourceLabel": "FRED, Federal Reserve Bank of St. Louis",
       "sourceUrl": "https://fred.stlouisfed.org/series/CBETHUSD",
-      "updated": "2026-12-25T03:03:23Z",
+      "updated": "2026-12-26T02:57:40Z",
       "start": "2016-05-18",
-      "end": "2026-12-24",
-      "count": 3870,
+      "end": "2026-12-25",
+      "count": 3871,
       "file": "ethereum.json"
     },
     {
@@ -89,10 +89,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/XRP-USD",
-      "updated": "2026-12-25T03:03:23Z",
+      "updated": "2026-12-26T02:57:40Z",
       "start": "2017-11-09",
-      "end": "2026-12-25",
-      "count": 3333,
+      "end": "2026-12-26",
+      "count": 3334,
       "file": "xrp.json"
     },
     {
@@ -108,10 +108,10 @@
       "source": "yahoo",
       "sourceLabel": "Yahoo Finance",
       "sourceUrl": "https://finance.yahoo.com/quote/SOL-USD",
-      "updated": "2026-12-25T03:03:24Z",
+      "updated": "2026-12-26T02:57:40Z",
       "start": "2020-04-10",
-      "end": "2026-12-25",
-      "count": 2450,
+      "end": "2026-12-26",
+      "count": 2451,
       "file": "solana.json"
     },
     {
